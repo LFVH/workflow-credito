@@ -13,6 +13,20 @@ jobs:
           cache: maven
       - run: mvn -B verify
 
+      # Sem Docker, @Testcontainers(disabledWithoutDocker = true) pula a classe e o build continua verde.
+      # O runner tem Docker, então aqui nenhum teste pode sair como skipped.
+      - name: Nenhum teste pulado
+        run: |
+          jpa=target/surefire-reports/TEST-br.com.luiz.workflow.adapters.out.persistence.PropostaRepositoryJpaTest.xml
+          test -f "$jpa" || { echo "::error::PropostaRepositoryJpaTest nao rodou (sem relatorio)"; exit 1; }
+          pulados=$(grep -l -E '<testsuite [^>]*skipped="[1-9]' target/surefire-reports/TEST-*.xml || true)
+          if [ -n "$pulados" ]; then
+            echo "::error::Testes pulados no CI:"
+            echo "$pulados"
+            exit 1
+          fi
+          echo "Nenhum teste pulado em $(ls target/surefire-reports/TEST-*.xml | wc -l) classes."
+
   # O gateway é um projeto Maven separado: não entra no "mvn verify" da raiz.
   gateway:
     runs-on: ubuntu-latest
