@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hexágono da Esteira</title>
-<meta name="description" content="Apresentação interativa da arquitetura hexagonal do WorkFlow Crédito (Java 21, Spring Boot 3, PostgreSQL): 24 peças reais do código montadas fase a fase, com simulação de uma requisição atravessando as camadas.">
+<meta name="description" content="Apresentação interativa da arquitetura hexagonal do WorkFlow Crédito (Java 21, Spring Boot 3, PostgreSQL, Kafka, Spring Cloud Gateway): 30 peças reais do código montadas nas 6 fases, com simulação de uma aprovação que atravessa as camadas até gerar o contrato pelo Kafka.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -19,7 +19,7 @@
   --dom: #233a66;   --on-dom: #f2f5fb;
   --port: #2c7a6b;  --on-port: #f2fbf8;
   --adp: #e3ae4f;   --on-adp: #231a08;
-  --plan: rgba(90,100,116,.08);
+  --msg: #5b4a9e;   --on-msg: #f5f3fb;
   --accent: #c8336a;
   --err: #c92a2a;
   --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
@@ -30,14 +30,14 @@
   :root:not([data-theme="light"]) {
     --bg: #10141a; --surface: #181e26; --ink: #e5e9ef; --muted: #98a2b0; --line: #29313c;
     --dom: #4767b0; --on-dom: #f2f5fb; --port: #2f9a86; --on-port: #04120e;
-    --adp: #e2b25c; --on-adp: #1b1406; --plan: rgba(152,162,176,.07);
+    --adp: #e2b25c; --on-adp: #1b1406; --msg: #8f7ad6; --on-msg: #120d22;
     --accent: #f06595; --err: #ff6b6b; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #10141a; --surface: #181e26; --ink: #e5e9ef; --muted: #98a2b0; --line: #29313c;
   --dom: #4767b0; --on-dom: #f2f5fb; --port: #2f9a86; --on-port: #04120e;
-  --adp: #e2b25c; --on-adp: #1b1406; --plan: rgba(152,162,176,.07);
+  --adp: #e2b25c; --on-adp: #1b1406; --msg: #8f7ad6; --on-msg: #120d22;
   --accent: #f06595; --err: #ff6b6b; color-scheme: dark;
 }
 
@@ -83,18 +83,17 @@ h1 {
 .piece text { pointer-events: none; font-family: var(--display); font-stretch: 78%; }
 .piece .t { font-weight: 700; font-size: 13px; }
 .piece .s { font-size: 9.5px; font-weight: 500; opacity: .82; font-family: var(--body); font-stretch: 85%; }
-.ring0 .t { font-size: 11.5px; }
-.ring0 .s { font-size: 8.5px; }
+.ring0 .t { font-size: 10.5px; }
+.ring0 .s { font-size: 8px; }
+.ring1 .t { font-size: 11.5px; }
+.ring1 .s { font-size: 8.5px; }
 .ring0 polygon { fill: var(--dom); }  .ring0 text { fill: var(--on-dom); }
 .ring1 polygon { fill: var(--port); } .ring1 text { fill: var(--on-port); }
 .ring2 polygon { fill: var(--adp); }  .ring2 text { fill: var(--on-adp); }
-.ring3 polygon { fill: var(--plan); stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; }
-.ring3 text { fill: var(--muted); }
+.ring3 polygon { fill: var(--msg); }  .ring3 text { fill: var(--on-msg); }
 .piece:hover polygon, .piece:focus-visible polygon { filter: brightness(1.1); }
 .piece.sel polygon, .piece:focus-visible polygon { stroke: var(--ink); stroke-width: 3; }
-.piece.ring3.sel polygon { stroke-dasharray: none; }
 .piece.off { opacity: .9; }
-.hide-plan .ring3 { opacity: 0; pointer-events: none; }
 .sim .piece:not(.lit) { opacity: .35; }
 .piece.lit polygon { stroke: var(--accent); stroke-width: 4; }
 .piece.bad polygon { stroke: var(--err); stroke-width: 4; }
@@ -106,7 +105,7 @@ h1 {
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
 .sw { width: 14px; height: 14px; border-radius: 2px; display: inline-block; }
 .sw.d { background: var(--dom); } .sw.p { background: var(--port); } .sw.a { background: var(--adp); }
-.sw.x { border: 1.4px dashed var(--muted); background: var(--plan); }
+.sw.m { background: var(--msg); }
 
 aside { display: grid; gap: 18px; min-width: 0; }
 .block { display: grid; gap: 10px; }
@@ -127,8 +126,6 @@ button.primary { background: var(--ink); color: var(--bg); border-color: var(--i
 }
 .phase b { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--muted); }
 .phase[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink); }
-.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; }
-.toggle input { accent-color: var(--ink); width: 16px; height: 16px; }
 
 .card {
   background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
@@ -140,7 +137,7 @@ button.primary { background: var(--ink); color: var(--bg); border-color: var(--i
 .chip.k0 { background: var(--dom); color: var(--on-dom); border-color: transparent; }
 .chip.k1 { background: var(--port); color: var(--on-port); border-color: transparent; }
 .chip.k2 { background: var(--adp); color: var(--on-adp); border-color: transparent; }
-.chip.k3 { border-style: dashed; }
+.chip.k3 { background: var(--msg); color: var(--on-msg); border-color: transparent; }
 .card p { margin: 0; }
 code, .path { font-family: var(--mono); font-size: 12.5px; }
 .path { color: var(--muted); overflow-wrap: anywhere; }
@@ -161,7 +158,7 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
   <header>
     <div class="eyebrow">workflow-credito · arquitetura hexagonal</div>
     <h1>Hexágono da Esteira de Crédito</h1>
-    <p class="lede">Cada peça é uma parte real do projeto. O domínio fica no centro, em Java puro. Os casos de uso e o port cercam o domínio, e Spring, GraphQL e PostgreSQL encaixam por fora como adaptadores.</p>
+    <p class="lede">Cada peça é uma parte real do projeto. O domínio fica no centro, em Java puro. Os casos de uso e os ports cercam o domínio; Spring, GraphQL, REST e PostgreSQL encaixam por fora como adaptadores. Na borda, Kafka, Docker Compose e o gateway, que é a única porta de entrada.</p>
   </header>
 
   <div class="main">
@@ -171,9 +168,9 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
       </div>
       <div class="legend">
         <span><i class="sw d"></i>Domínio (Java puro)</span>
-        <span><i class="sw p"></i>Casos de uso e port</span>
+        <span><i class="sw p"></i>Casos de uso e ports</span>
         <span><i class="sw a"></i>Adaptadores</span>
-        <span><i class="sw x"></i>Planejado</span>
+        <span><i class="sw m"></i>Mensageria e implantação</span>
       </div>
     </div>
 
@@ -186,16 +183,15 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
           <button id="btnApart">Desmontar</button>
         </div>
         <div class="phases" id="phases"></div>
-        <label class="toggle"><input type="checkbox" id="showPlan" checked> Mostrar peças planejadas</label>
       </div>
 
       <div class="card" id="card" aria-live="polite"></div>
 
       <div class="block">
-        <div class="label">Simular <code>cancelarProposta</code></div>
+        <div class="label">Simular uma requisição</div>
         <div class="row">
-          <button id="simOk">Com motivo</button>
-          <button id="simErr">Sem motivo</button>
+          <button id="simOk">Aprovar (até o contrato)</button>
+          <button id="simErr">Cancelar sem motivo</button>
         </div>
         <ol class="log" id="log" aria-live="polite"></ol>
       </div>
@@ -205,68 +201,85 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
 
 <script>
 (() => {
-  const RINGS = [[0, 135], [135, 200], [200, 280], [280, 340]];
-  const LAYERS = ['Domínio', 'Casos de uso e port', 'Adaptador', 'Planejado'];
+  // Anéis: raio dos cantos (interno e externo). Cada anel tem 6 setores de 60°; nos anéis de fora,
+  // um setor pode ser dividido ao meio (half: -1 = metade anti-horária, +1 = horária), e o contorno continua hexagonal.
+  const RINGS = [[0, 135], [135, 205], [205, 275], [275, 345]];
+  const LAYERS = ['Domínio', 'Casos de uso e ports', 'Adaptador', 'Mensageria e implantação'];
   const PHASES = [
     { n: 1, tag: 'Fase 1', name: 'Domínio puro com TDD' },
     { n: 2, tag: 'Fase 2', name: 'Casos de uso, port e GraphQL' },
     { n: 3, tag: 'Fase 3', name: 'PostgreSQL, JPA, Flyway e CI' },
-    { n: 5, tag: 'Fases 5–6', name: 'Outbox, Kafka e Gateway (planejado)' },
+    { n: 4, tag: 'Fase 4', name: 'Lock otimista, REST e Contrato' },
+    { n: 5, tag: 'Fase 5', name: 'Outbox e Kafka' },
+    { n: 6, tag: 'Fase 6', name: 'Docker Compose e Gateway' },
   ];
+  const LAST = PHASES[PHASES.length - 1].n;
   const D = 'br/com/luiz/workflow/';
   const PIECES = [
     // Domínio
-    { id: 'java', ring: 0, a: 240, ph: 1, t: 'Java 21', s: 'sem Spring, sem banco', f: 'src/main/java/' + D + 'domain/',
+    { id: 'java', ring: 0, a: 240, ph: 1, t: 'Java 21', s: 'sem Spring', f: 'src/main/java/' + D + 'domain/',
       d: 'O núcleo é Java puro: enum, record e classes simples. Nenhuma anotação de framework entra aqui, por isso dá para testar tudo sem subir o Spring.' },
     { id: 'tdd', ring: 0, a: 300, ph: 1, t: 'TDD', s: 'JUnit 5 + AssertJ', f: 'src/test/java/' + D + 'domain/',
-      d: 'Cada regra nasceu de um teste vermelho. StatusPropostaTest cobre a tabela de transições inteira e PropostaTest cobre validações e eventos.' },
-    { id: 'status', ring: 0, a: 0, ph: 1, t: 'StatusProposta', s: 'máquina de estados', f: D + 'domain/StatusProposta.java',
+      d: 'Cada regra nasceu de um teste vermelho. StatusPropostaTest e StatusContratoTest cobrem as tabelas de transições inteiras; PropostaTest e ContratoTest cobrem validações e eventos.' },
+    { id: 'status', ring: 0, a: 0, ph: 1, t: 'StatusProposta', s: 'estados', f: D + 'domain/StatusProposta.java',
       d: 'Um enum com destinosPermitidos(), podeIrPara() e ehFinal(). RASCUNHO → EM_ANALISE ⇄ PENDENTE_DOCUMENTOS → APROVADA | REPROVADA | CANCELADA, escrito à mão.' },
-    { id: 'evento', ring: 0, a: 60, ph: 1, t: 'MudancaDeStatus', s: 'evento (record)', f: D + 'domain/MudancaDeStatus.java',
-      d: 'Toda transição registra um evento com o status de origem e o de destino. Na fase 5 ele vai para a tabela outbox.' },
-    { id: 'regras', ring: 0, a: 120, ph: 1, t: 'Regras', s: 'valor · prazo · motivo', f: D + 'domain/Proposta.java',
-      d: 'Valor maior que zero e com até 2 casas, prazo de 1 a 120 meses, motivo obrigatório para reprovar e para cancelar. Transição fora da tabela lança TransicaoInvalidaException.' },
+    { id: 'evento', ring: 0, a: 60, ph: 1, t: 'MudancaDeStatus', s: 'evento', f: D + 'domain/MudancaDeStatus.java',
+      d: 'Toda transição registra um evento com o status de origem e o de destino. retirarEventos() entrega os eventos uma vez só, e desde a fase 5 eles vão para a outbox na mesma transação.' },
+    { id: 'contrato', ring: 0, a: 120, ph: 4, t: 'Contrato', s: 'agregado', f: D + 'domain/Contrato.java',
+      d: 'GERADO → ASSINADO → ATIVO → LIQUIDADO | CANCELADO. Nasce de uma proposta aprovada, guarda só o propostaId (sem @ManyToOne) e copia valor e prazo. Contrato ATIVO não pode ser cancelado, só liquidado.' },
     { id: 'proposta', ring: 0, a: 180, ph: 1, t: 'Proposta', s: 'agregado', f: D + 'domain/Proposta.java',
-      d: 'nova() valida a criação, reconstituir() restaura do banco sem gerar eventos, e todas as transições passam por mudarPara().' },
-    // Casos de uso e port
-    { id: 'uc-criar', ring: 1, a: 240, ph: 2, t: 'criar', s: 'caso de uso', f: D + 'application/PropostaService.java',
-      d: 'PropostaService.criar(valor, prazo) monta Proposta.nova e salva pelo port. O service é Java puro, sem anotações; quem o cria é o BeansConfig.' },
-    { id: 'uc-analise', ring: 1, a: 300, ph: 2, t: 'enviar · pedir docs', s: 'casos de uso', f: D + 'application/PropostaService.java',
-      d: 'enviarParaAnalise e pedirDocumentos fazem o vaivém entre EM_ANALISE e PENDENTE_DOCUMENTOS. Os dois usam transicionar(id, ação): busca, aplica a regra e salva.' },
+      d: 'Valor maior que zero e com até 2 casas, prazo de 1 a 120 meses, motivo obrigatório para reprovar e para cancelar. nova() valida a criação, reconstituir() restaura do banco sem gerar eventos, e toda transição passa pela máquina de estados.' },
+    // Casos de uso e ports
     { id: 'port-repo', ring: 1, a: 0, ph: 2, t: 'PropostaRepository', s: 'port de saída', f: D + 'application/port/out/PropostaRepository.java',
-      d: 'A interface que a aplicação define e a infraestrutura implementa. Trocar o repositório em memória pelo JPA não mexeu em nenhuma linha do service.' },
-    { id: 'uc-aprovar', ring: 1, a: 60, ph: 2, t: 'aprovar', s: 'caso de uso', f: D + 'application/PropostaService.java',
-      d: 'Só funciona a partir de EM_ANALISE. Aprovar direto do rascunho lança TransicaoInvalidaException, e o teste aprovarSemPassarPorAnaliseFalha garante isso.' },
-    { id: 'uc-reprovar', ring: 1, a: 120, ph: 2, t: 'reprovar', s: 'caso de uso · exige motivo', f: D + 'application/PropostaService.java',
-      d: 'reprovar(id, motivo) delega para Proposta.reprovar, que recusa motivo vazio antes de mudar o status.' },
-    { id: 'uc-cancelar', ring: 1, a: 180, ph: 2, t: 'cancelar', s: 'caso de uso · exige motivo', f: D + 'application/PropostaService.java',
-      d: 'cancelar(id, motivo) vale para RASCUNHO, EM_ANALISE e PENDENTE_DOCUMENTOS. O motivo passou a ser obrigatório, igual ao da reprovação.' },
+      d: 'A interface que a aplicação define e a infraestrutura implementa (ContratoRepository segue o mesmo desenho). Trocar o repositório em memória pelo JPA não mexeu em nenhuma linha do service.' },
+    { id: 'port-pub', ring: 1, a: 60, ph: 5, t: 'PublicadorDeEventos', s: 'port de saída', f: D + 'application/port/out/PublicadorDeEventos.java',
+      d: 'Por onde os eventos saem da aplicação. O service não sabe que existe Kafka: quem implementa este port grava os eventos na tabela outbox.' },
+    { id: 'uc-contrato', ring: 1, a: 120, half: -1, ph: 4, t: 'gerarPara', s: 'idempotente', f: D + 'application/ContratoService.java',
+      d: 'Gera o contrato da proposta aprovada. Se ela já tem contrato, devolve o que existe, porque o Kafka pode entregar a mesma mensagem duas vezes. O UNIQUE (proposta_id) da V5 é a última garantia.' },
+    { id: 'uc-aprovar', ring: 1, a: 120, half: 1, ph: 2, t: 'aprovar', s: 'caso de uso', f: D + 'application/PropostaService.java',
+      d: 'Só funciona a partir de EM_ANALISE; aprovar direto do rascunho lança TransicaoInvalidaException. A MudancaDeStatus para APROVADA é o evento que, pelo Kafka, faz nascer o contrato.' },
+    { id: 'uc-cancelar', ring: 1, a: 180, ph: 2, t: 'reprovar · cancelar', s: 'casos de uso · exigem motivo', f: D + 'application/PropostaService.java',
+      d: 'reprovar(id, motivo) e cancelar(id, motivo) delegam para a Proposta, que recusa motivo vazio antes de mudar o status. O erro acontece dentro da transação, então nada é gravado.' },
+    { id: 'uc-criar', ring: 1, a: 240, half: -1, ph: 2, t: 'criar · listar', s: 'keyset', f: D + 'application/PropostaService.java',
+      d: 'criar(valor, prazo) valida antes de abrir a transação e salva pelo port. listar(depoisDe, limite) pagina por cursor (keyset), com limite de 1 a 100. O service é Java puro; quem o monta é o BeansConfig.' },
+    { id: 'port-tx', ring: 1, a: 240, half: 1, ph: 5, t: 'Transacao', s: 'port', f: D + 'application/port/out/Transacao.java',
+      d: 'O service continua sem anotações do Spring: ele pede uma transação a este port. Buscar, mudar, gravar a proposta e gravar o evento acontecem juntos ou não acontecem.' },
+    { id: 'uc-analise', ring: 1, a: 300, ph: 2, t: 'enviar · pedir docs', s: 'casos de uso', f: D + 'application/PropostaService.java',
+      d: 'enviarParaAnalise e pedirDocumentos fazem o vaivém entre EM_ANALISE e PENDENTE_DOCUMENTOS. Toda transição usa transicionar(id, ação): busca, aplica a regra, salva e publica os eventos.' },
     // Adaptadores
+    { id: 'jpa', ring: 2, a: 0, ph: 3, t: 'Spring Data JPA', s: 'saída · @Version', f: D + 'adapters/out/persistence/',
+      d: 'PropostaEntity e ContratoEntity moram no adaptador, então o domínio segue sem @Entity. Com @Version, o UPDATE confere a versão; se outra operação mudou a proposta antes, a API responde CONFLITO.' },
+    { id: 'outbox', ring: 2, a: 60, half: -1, ph: 5, t: 'Outbox', s: 'saída · mesma transação', f: D + 'adapters/out/outbox/OutboxPublicadorDeEventos.java',
+      d: 'OutboxPublicadorDeEventos grava cada evento em outbox_evento (payload em jsonb) na mesma transação da proposta. Sem escrita dupla: o status novo e o evento são confirmados juntos, ou nenhum dos dois.' },
+    { id: 'tc', ring: 2, a: 60, half: 1, ph: 3, t: 'Testcontainers', s: 'Postgres e Kafka reais', f: 'src/test/java/' + D + 'FluxoOutboxKafkaTest.java',
+      d: 'Testes de integração contra PostgreSQL e Kafka de verdade em containers. FluxoOutboxKafkaTest cobre do INSERT na outbox ao contrato gerado, incluindo o rollback e a reentrega. Sem Docker, são pulados; no CI, rodam.' },
+    { id: 'rest', ring: 2, a: 120, ph: 4, t: 'REST · Spring MVC', s: 'entrada · RFC 9457', f: D + 'adapters/in/rest/',
+      d: 'Segundo adaptador de entrada para os mesmos casos de uso, sem mudar o domínio nem o service. Transições são ações (POST /api/propostas/{id}/aprovacao), a criação devolve 201 com Location e os erros saem como application/problem+json.' },
     { id: 'gql', ring: 2, a: 180, ph: 2, t: 'Spring for GraphQL', s: 'entrada · GraphiQL', f: D + 'adapters/in/graphql/',
-      d: 'schema.graphqls, PropostaGraphQlController e GraphQlErrorHandler. O scalar Decimal garante que o valor nunca vira double no caminho.' },
-    { id: 'boot', ring: 2, a: 120, ph: 2, t: 'Spring Boot 3.5', s: 'BeansConfig · Maven', f: D + 'config/BeansConfig.java',
-      d: 'Liga as peças: cria o PropostaService recebendo o port. O Spring fica na borda e o miolo não sabe que ele existe.' },
-    { id: 'jpa', ring: 2, a: 0, ph: 3, t: 'Spring Data JPA', s: 'saída · Hibernate', f: D + 'adapters/out/persistence/',
-      d: 'PropostaEntity mora no adaptador, então o domínio continua sem @Entity. PropostaRepositoryJpa traduz entre entidade e domínio.' },
-    { id: 'pg', ring: 2, a: 300, ph: 3, t: 'PostgreSQL + Flyway', s: 'migrations em SQL puro', f: 'src/main/resources/db/migration/',
-      d: 'As constraints espelham o domínio: CHECK de valor, prazo e status na V1. A V2 renomeia a coluna para motivo e exige motivo em REPROVADA e CANCELADA (NOT VALID, para não barrar os registros antigos).' },
-    { id: 'tc', ring: 2, a: 60, ph: 3, t: 'Testcontainers', s: 'Postgres 16 real', f: 'src/test/java/' + D + 'adapters/out/persistence/PropostaRepositoryJpaTest.java',
-      d: '@DataJpaTest contra um Postgres de verdade em container. No notebook sem Docker o teste é pulado (disabledWithoutDocker) e no CI ele roda.' },
-    { id: 'ci', ring: 2, a: 240, ph: 3, t: 'GitHub Actions', s: 'CI a cada push', f: '.github/workflows/ci.yml',
-      d: 'Roda mvn test numa máquina com Docker, então é ali que os testes de integração rodam de verdade.' },
-    // Planejado
-    { id: 'kafka', ring: 3, a: 0, ph: 5, t: 'Kafka', s: 'fase 5', f: 'planejado',
-      d: 'Recebe os eventos de proposta que o relay do outbox publica. Roda no Codespaces, porque não cabe nos 4 GB de RAM do notebook.' },
-    { id: 'outbox', ring: 3, a: 60, ph: 5, t: 'Outbox', s: 'fase 5 · mesma transação', f: 'planejado',
-      d: 'MudancaDeStatus é gravado na mesma transação da proposta, e um relay lê a tabela e publica no Kafka. Assim o evento nunca se perde nem sai duplicado da aplicação.' },
-    { id: 'tx', ring: 3, a: 300, ph: 5, t: '@Transactional', s: 'fase 5 · pré-requisito', f: 'planejado',
-      d: 'Hoje buscar e salvar rodam em transações separadas. O outbox exige uma transação só, montada no BeansConfig ou num decorator para o service continuar sem anotações.' },
-    { id: 'gw', ring: 3, a: 180, ph: 5, t: 'Spring Cloud Gateway', s: 'fase 6', f: 'planejado',
-      d: 'Porta de entrada na frente da API GraphQL, na mesma stack Spring.' },
-    { id: 'compose', ring: 3, a: 120, ph: 5, t: 'Docker Compose', s: 'fase 6', f: 'planejado',
-      d: 'Sobe app, Postgres e Kafka juntos com um comando.' },
-    { id: 'contrato', ring: 3, a: 240, ph: 5, t: 'Contrato', s: 'desafio opcional', f: 'planejado',
-      d: 'GERADO → ASSINADO → ATIVO → LIQUIDADO | CANCELADO, nascendo de uma proposta aprovada. Domínio, port, adaptador JPA e migration V3.' },
+      d: 'schema.graphqls, controllers e GraphQlErrorHandler. O scalar Decimal mantém o valor exato, e @BatchMapping (DataLoader) busca os contratos da página inteira num SELECT só, sem N+1.' },
+    { id: 'boot', ring: 2, a: 240, half: -1, ph: 2, t: 'Spring Boot 3.5', s: 'BeansConfig · Maven', f: D + 'config/BeansConfig.java',
+      d: 'Liga as peças: cria os services recebendo os ports. O Spring fica na borda e o miolo não sabe que ele existe.' },
+    { id: 'tx', ring: 2, a: 240, half: 1, ph: 5, t: 'TransacaoSpring', s: 'TransactionTemplate', f: D + 'adapters/out/persistence/TransacaoSpring.java',
+      d: 'Implementa o port Transacao com o TransactionTemplate do Spring. A transação é do Spring, mas quem decide onde ela começa e termina é o caso de uso.' },
+    { id: 'pg', ring: 2, a: 300, ph: 3, t: 'PostgreSQL + Flyway', s: 'V1 a V7 em SQL puro', f: 'src/main/resources/db/migration/',
+      d: 'As constraints espelham o domínio: CHECK de valor, prazo, status e motivo. Depois vieram a versão (V3), o índice da paginação (V4), o contrato (V5), a outbox (V6) e o inbox (V7).' },
+    // Mensageria e implantação
+    { id: 'ci', ring: 3, a: 0, ph: 3, t: 'GitHub Actions', s: 'CI · nenhum teste pulado', f: '.github/workflows/ci.yml',
+      d: 'A cada push: testes da API e do gateway numa máquina com Docker e build das duas imagens. Um passo final derruba o build se algum teste sair como skipped.' },
+    { id: 'relay', ring: 3, a: 60, half: -1, ph: 5, t: 'OutboxRelay', s: 'SKIP LOCKED · a cada 1 s', f: D + 'adapters/out/outbox/OutboxRelay.java',
+      d: 'Lê as linhas pendentes com SELECT ... FOR UPDATE SKIP LOCKED (duas instâncias nunca pegam a mesma), publica no Kafka e marca publicado_em. Se um envio falha, para o lote para manter a ordem.' },
+    { id: 'kafka', ring: 3, a: 60, half: 1, ph: 5, t: 'Kafka', s: 'KRaft · 3 partições', f: 'compose.yaml',
+      d: 'Tópico propostas.status-alterado com o id da proposta como chave: os eventos de uma proposta caem na mesma partição, em ordem. Se o Kafka cair, os eventos esperam na outbox e nenhuma transação de negócio falha.' },
+    { id: 'listener', ring: 3, a: 120, ph: 5, t: 'PropostaAprovadaListener', s: 'consumidor · inbox', f: D + 'adapters/in/messaging/PropostaAprovadaListener.java',
+      d: 'Grupo workflow-contratos. Ignora o que não é APROVADA; na aprovação, registra o eventoId em evento_processado e chama gerarPara na mesma transação. Uma reentrega é ignorada.' },
+    { id: 'gw', ring: 3, a: 180, ph: 6, t: 'Spring Cloud Gateway', s: 'entrada única · 8080', f: 'gateway/',
+      d: 'Projeto Spring Boot separado (WebFlux) e única porta publicada: a API só é alcançável dentro da rede do Compose. Toda requisição sai com um X-Request-Id, gerado ou validado.' },
+    { id: 'cb', ring: 3, a: 240, half: -1, ph: 6, t: 'Resilience4j', s: 'circuit breaker · 503', f: 'gateway/src/main/java/br/com/luiz/gateway/FallbackController.java',
+      d: 'Com a API fora do ar ou lenta, o gateway responde 503 com ProblemDetail (RFC 9457) e Retry-After, em vez de deixar o cliente esperando.' },
+    { id: 'compose', ring: 3, a: 300, ph: 6, t: 'Docker Compose', s: '4 serviços · healthcheck', f: 'compose.yaml',
+      d: 'Sobe PostgreSQL, Kafka, a API e o gateway com um comando, na ordem certa: cada serviço espera o healthcheck de quem ele depende (pg_isready, Kafka, /actuator/health).' },
+    { id: 'docker', ring: 3, a: 240, half: 1, ph: 6, t: 'Dockerfile', s: 'multi-stage · sem root', f: 'Dockerfile',
+      d: 'Maven e JDK só no estágio de build. A imagem final tem o JRE 21, as camadas do Spring Boot (dependências primeiro) e um usuário sem root; o heap segue o limite de memória do container.' },
   ];
 
   const NS = 'http://www.w3.org/2000/svg';
@@ -277,6 +290,7 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rad = d => d * Math.PI / 180;
   const P = (r, deg) => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
+  const COS30 = Math.cos(rad(30));
   const sleep = ms => new Promise(res => setTimeout(res, ms));
   let run = 0; // invalida sequências antigas quando o usuário clica em outra coisa
 
@@ -298,16 +312,21 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
   const byId = {};
   [...PIECES].sort((x, y) => y.ring - x.ring).forEach(p => {
     const [r1, r2] = RINGS[p.ring];
+    const c = p.a, h = p.half || 0;
+    // Ponto no lado reto do hexágono de raio R, no ângulo th (dentro do setor centrado em c).
+    const E = (R, th) => P(R * COS30 / Math.cos(rad(th - c)), th);
+    const [s0, s1] = h < 0 ? [c - 30, c] : h > 0 ? [c, c + 30] : [c - 30, c + 30];
     const pts = p.ring === 0
-      ? [[0, 0], P(r2, p.a - 30), P(r2, p.a + 30)]
-      : [P(r1, p.a - 30), P(r2, p.a - 30), P(r2, p.a + 30), P(r1, p.a + 30)];
-    const lr = p.ring === 0 ? r2 * 0.866 * 0.6 : (r1 + r2) / 2 * 0.866;
-    const [lx, ly] = P(lr, p.a);
+      ? [[0, 0], E(r2, s0), E(r2, s1)]
+      : [E(r1, s0), E(r2, s0), E(r2, s1), E(r1, s1)];
+    p.m = c + h * 15; // ângulo do rótulo
+    const lr = (p.ring === 0 ? r2 * 0.68 : (r1 + r2) / 2) * COS30 / Math.cos(rad(p.m - c));
+    const [lx, ly] = P(lr, p.m);
     p.lx = lx; p.ly = ly;
 
     const g = el('g', { class: 'piece ring' + p.ring, tabindex: 0, role: 'button', 'aria-label': p.t + ', ' + LAYERS[p.ring] }, svg);
     el('polygon', { points: pts.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ') }, g);
-    const tx = el('text', { x: lx, y: ly, 'text-anchor': 'middle', transform: `rotate(${textRotation(p.a)} ${lx} ${ly})` }, g);
+    const tx = el('text', { x: lx, y: ly, 'text-anchor': 'middle', transform: `rotate(${textRotation(p.m)} ${lx} ${ly})` }, g);
     const t1 = el('tspan', { class: 't', x: lx, dy: '-0.15em' }, tx); t1.textContent = p.t;
     const t2 = el('tspan', { class: 's', x: lx, dy: '1.45em' }, tx); t2.textContent = p.s;
 
@@ -333,8 +352,8 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
     card.innerHTML = `
       <div class="meta"><span class="chip">Toque numa peça</span></div>
       <h2>Por que um hexágono?</h2>
-      <p>As regras de crédito ficam no centro e não dependem de nada. Tudo o que é tecnologia encaixa por fora através de um port. Por isso dá para trocar o repositório em memória pelo PostgreSQL sem mexer na Proposta.</p>
-      <div class="path">24 peças · 18 no código · 6 planejadas</div>`;
+      <p>As regras de crédito ficam no centro e não dependem de nada. Tudo o que é tecnologia encaixa por fora através de um port. Por isso o PostgreSQL substituiu o repositório em memória sem mudar o service, e o REST entrou ao lado do GraphQL sem mudar o domínio.</p>
+      <div class="path">${PIECES.length} peças · ${PHASES.length} fases · todas no código</div>`;
   }
   function select(p) {
     if (sel) sel.g.classList.remove('sel');
@@ -343,10 +362,10 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
   }
 
   // Montagem
-  const order = [...PIECES].sort((x, y) => x.ph - y.ph || x.ring - y.ring || x.a - y.a);
-  let phase = 5;
+  const order = [...PIECES].sort((x, y) => x.ph - y.ph || x.ring - y.ring || x.m - y.m);
+  let phase = LAST;
   function scatter(p) {
-    const a = p.a + (Math.random() * 70 - 35);
+    const a = p.m + (Math.random() * 70 - 35);
     const dist = 250 + Math.random() * 170 - p.ring * 25;
     const [dx, dy] = P(dist, a);
     p.off = `translate(${dx.toFixed(0)}px, ${dy.toFixed(0)}px) rotate(${(Math.random() * 280 - 140).toFixed(0)}deg) scale(.82)`;
@@ -383,31 +402,44 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
     for (const ph of PHASES) {
       if (me !== run) return;
       setPhase(ph.n);
-      await sleep(reduce ? 500 : 1700);
+      await sleep(reduce ? 500 : 1500);
     }
   }
   document.getElementById('btnBuild').onclick = buildByPhase;
-  document.getElementById('btnAll').onclick = () => { run++; clearSim(); setPhase(5, { stagger: 30 }); };
+  document.getElementById('btnAll').onclick = () => { run++; clearSim(); setPhase(LAST, { stagger: 30 }); };
   document.getElementById('btnApart').onclick = () => { run++; clearSim(); setPhase(0, { stagger: 25 }); };
-  document.getElementById('showPlan').onchange = e => stage.classList.toggle('hide-plan', !e.target.checked);
 
   // Simulação de uma requisição atravessando as camadas
   const OK = [
-    ['gql', 'Chega <code>cancelarProposta(id, motivo)</code> pelo GraphQL'],
-    ['uc-cancelar', '<code>PropostaService.cancelar</code> busca a proposta pelo port'],
-    ['proposta', '<code>Proposta.cancelar(motivo)</code> confere o motivo'],
-    ['status', '<code>podeIrPara(CANCELADA)</code> autoriza a transição'],
-    ['evento', 'Registra <code>MudancaDeStatus</code> na memória'],
+    ['gw', 'Entra pelo gateway (porta 8080), que dá à requisição um <code>X-Request-Id</code>'],
+    ['gql', 'Chega <code>aprovarProposta(id)</code> pelo GraphQL'],
+    ['uc-aprovar', '<code>PropostaService.aprovar</code> pede uma transação'],
+    ['port-tx', 'Daqui até a outbox, tudo é <b>uma transação só</b>'],
+    ['proposta', '<code>Proposta.aprovar()</code>: estava EM_ANALISE'],
+    ['status', '<code>podeIrPara(APROVADA)</code> autoriza a transição'],
+    ['evento', '<code>retirarEventos()</code> entrega a <code>MudancaDeStatus</code>'],
     ['port-repo', 'O service chama <code>salvar()</code> no port'],
-    ['jpa', 'O adaptador converte para <code>PropostaEntity</code>'],
-    ['pg', '<code>UPDATE</code> passa no CHECK <code>ck_proposta_motivo_obrigatorio</code>'],
+    ['jpa', '<code>UPDATE proposta ... WHERE versao = ?</code>'],
+    ['outbox', 'Mesma transação: <code>INSERT INTO outbox_evento</code>, depois o <code>COMMIT</code>'],
+    ['relay', 'Em até 1 s, o <code>OutboxRelay</code> pega a linha (<code>SKIP LOCKED</code>)'],
+    ['kafka', 'Publica em <code>propostas.status-alterado</code>, chave = id da proposta'],
+    ['listener', 'O consumidor vê <code>para = APROVADA</code> e registra o evento no inbox'],
+    ['uc-contrato', '<code>ContratoService.gerarPara</code> (idempotente)'],
+    ['contrato', 'Contrato <code>GERADO</code>, com valor e prazo copiados da proposta'],
   ];
   const ERR = [
+    ['gw', 'Entra pelo gateway, que dá à requisição um <code>X-Request-Id</code>'],
     ['gql', 'Chega <code>cancelarProposta(id, motivo: "")</code>'],
-    ['uc-cancelar', '<code>PropostaService.cancelar</code> busca a proposta pelo port'],
+    ['uc-cancelar', '<code>PropostaService.cancelar</code> pede uma transação'],
+    ['port-tx', 'Abre a transação e busca a proposta'],
     ['proposta', '<code>IllegalArgumentException</code>: motivo é obrigatório', true],
-    ['gql', '<code>GraphQlErrorHandler</code> responde <code>BAD_REQUEST</code>, sem tocar no banco', true],
+    ['port-tx', 'Rollback: nada é gravado, nem a proposta nem a outbox', true],
+    ['gql', '<code>GraphQlErrorHandler</code> responde <code>BAD_REQUEST</code>', true],
   ];
+  const END = new Map([
+    [OK, 'Proposta APROVADA e contrato GERADO. Ninguém pediu o contrato: ele nasceu do evento.'],
+    [ERR, 'Proposta continua como estava, e nenhum evento foi publicado.'],
+  ]);
 
   function clearSim() {
     stage.classList.remove('sim');
@@ -432,14 +464,14 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
   async function simulate(steps) {
     const me = ++run;
     clearSim();
-    if (phase < 3) { setPhase(5, { stagger: 25 }); await sleep(1300); if (me !== run) return; }
+    if (phase < LAST) { setPhase(LAST, { stagger: 25 }); await sleep(1300); if (me !== run) return; }
     log.innerHTML = '';
     stage.classList.add('sim');
     let x = -350, y = 0;
     dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('opacity', 1);
     for (const [id, msg, bad] of steps) {
       const p = byId[id];
-      await moveDot(x, y, p.lx, p.ly, 650, me);
+      await moveDot(x, y, p.lx, p.ly, 520, me);
       if (me !== run) return;
       x = p.lx; y = p.ly;
       p.g.classList.add(bad ? 'bad' : 'lit');
@@ -448,11 +480,11 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
       const li = document.createElement('li');
       li.innerHTML = msg; li.className = bad ? 'err' : 'now';
       log.appendChild(li);
-      await sleep(reduce ? 300 : 700);
+      await sleep(reduce ? 300 : 600);
     }
     const li = document.createElement('li');
     li.className = 'now';
-    li.textContent = steps === OK ? 'Proposta CANCELADA e persistida com o motivo.' : 'Proposta continua como estava.';
+    li.textContent = END.get(steps);
     log.querySelectorAll('li').forEach(l => l.classList.remove('now'));
     log.appendChild(li);
   }
@@ -471,7 +503,7 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
   }
 
   intro();
-  if (reduce) setPhase(5, { instant: true });
+  if (reduce) setPhase(LAST, { instant: true });
   else { setPhase(0, { instant: true }); setTimeout(buildByPhase, 350); }
 })();
 </script>
