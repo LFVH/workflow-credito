@@ -48,3 +48,45 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker compose config --quiet
       - run: docker compose build
+
+  # Item 11, entrega contínua: só código testado (needs) e só do main (if) vira imagem publicada.
+  publicar:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [imagens]
+    runs-on: ubuntu-latest
+    permissions:            # vale só para este job; os outros continuam com o padrão
+      contents: read        # o checkout
+      packages: write       # o push no ghcr.io
+    strategy:
+      matrix:               # o mesmo job, uma vez por imagem
+        include:
+          - imagem: app
+            contexto: .
+          - imagem: gateway
+            contexto: ./gateway
+    name: publicar (${{ matrix.imagem }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # token efêmero do próprio Actions: nenhum segredo cadastrado
+      - id: meta
+        uses: docker/metadata-action@v6           # nome em minúsculas, tags e etiquetas OCI (source, revision)
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/workflow-credito-${{ matrix.imagem }}
+          tags: |
+            type=sha
+            type=raw,value=latest,enable={{is_default_branch}}
+      - uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.contexto }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+      - name: Conferir a imagem publicada
+        run: |
+          imagem="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/workflow-credito-${{ matrix.imagem }}:sha-${GITHUB_SHA::7}"
+          docker buildx imagetools inspect "$imagem"
