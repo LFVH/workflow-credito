@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: cabeca('Proposta')}"></head>
+<body>
+<header th:replace="~{layout :: topo}"></header>
+
+<main class="conteudo">
+  <div th:replace="~{layout :: mensagens}"></div>
+
+  <p><a th:href="@{/propostas}">&larr; Voltar para a lista</a></p>
+  <h1>Proposta <span class="id" th:text="${proposta.idCurto}">00000000</span></h1>
+
+  <dl class="ficha">
+    <dt>Identificador</dt>
+    <dd class="id" th:text="${proposta.id}">...</dd>
+    <dt>Valor</dt>
+    <dd th:insert="~{propostas/fragmentos :: dinheiro(${proposta.valor})}">R$ 0,00</dd>
+    <dt>Prazo (meses)</dt>
+    <dd th:text="${proposta.prazoMeses}">0</dd>
+    <dt>Status</dt>
+    <dd th:insert="~{propostas/fragmentos :: selo(${proposta.status})}">Status</dd>
+    <th:block th:if="${proposta.motivo != null}">
+      <dt>Motivo</dt>
+      <dd th:text="${proposta.motivo}">...</dd>
+    </th:block>
+  </dl>
+
+  <h2>Ações</h2>
+  <div th:replace="~{propostas/fragmentos :: acoes(${proposta})}"></div>
+</main>
+
+<footer th:replace="~{layout :: rodape}"></footer>
+</body>
+</html>

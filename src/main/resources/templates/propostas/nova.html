@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: cabeca('Nova proposta')}"></head>
+<body>
+<header th:replace="~{layout :: topo}"></header>
+
+<main class="conteudo">
+  <p><a th:href="@{/propostas}">&larr; Voltar para a lista</a></p>
+  <h1>Nova proposta</h1>
+
+  <form class="formulario" method="post" th:action="@{/propostas}" th:object="${form}">
+    <div th:if="${#fields.hasGlobalErrors()}" class="aviso aviso-erro" role="alert">
+      <p th:each="mensagem : ${#fields.globalErrors()}" th:text="${mensagem}">Erro do domínio</p>
+    </div>
+
+    <label for="valor">Valor (R$)</label>
+    <input type="number" step="0.01" inputmode="decimal" th:field="*{valor}" th:errorclass="campo-invalido">
+    <p th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}" class="erro-campo">Valor inválido</p>
+
+    <label for="prazoMeses">Prazo (meses)</label>
+    <input type="number" step="1" th:field="*{prazoMeses}" th:errorclass="campo-invalido">
+    <p th:if="${#fields.hasErrors('prazoMeses')}" th:errors="*{prazoMeses}" class="erro-campo">Prazo inválido</p>
+
+    <button type="submit" class="botao botao-primario">Criar proposta</button>
+  </form>
+</main>
+
+<footer th:replace="~{layout :: rodape}"></footer>
+</body>
+</html>

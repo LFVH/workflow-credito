@@ -1,0 +1,271 @@
+/*
+ * Estilo da tela: CSS próprio, sem framework.
+ * Cores em variáveis (:root) e uma classe por status (status-NOME_DO_ENUM), usada pelo fragment "selo".
+ */
+:root {
+  --fundo: #f4f6f8;
+  --superficie: #ffffff;
+  --texto: #1f2933;
+  --suave: #5f6b7a;
+  --borda: #d8dee6;
+  --primaria: #1f5fbf;
+  --perigo: #b42318;
+  --sucesso: #146c43;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+a {
+  color: var(--primaria);
+}
+
+/* ---------- topo, conteúdo e rodapé ---------- */
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--texto);
+}
+
+.topo a {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.marca {
+  font-weight: 700;
+}
+
+.menu {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.conteudo {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.rodape {
+  max-width: 72rem;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+  font-size: 0.875rem;
+  color: var(--suave);
+}
+
+.titulo-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* ---------- tabela e detalhe ---------- */
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--superficie);
+}
+
+.tabela th,
+.tabela td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabela th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+.tabela .numero {
+  text-align: right;
+}
+
+.id {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.dinheiro {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem 1.5rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+.ficha dt {
+  font-weight: 600;
+  color: var(--suave);
+}
+
+.ficha dd {
+  margin: 0;
+}
+
+.vazio,
+.sem-acoes {
+  color: var(--suave);
+}
+
+/* ---------- selos de status ---------- */
+
+.selo {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-RASCUNHO            { background: #e4e7eb; color: #3e4c59; }
+.status-EM_ANALISE          { background: #dbeafe; color: #1e40af; }
+.status-PENDENTE_DOCUMENTOS { background: #fef3c7; color: #92400e; }
+.status-APROVADA            { background: #dcfce7; color: #166534; }
+.status-REPROVADA           { background: #fee2e2; color: #991b1b; }
+.status-CANCELADA           { background: #f3f4f6; color: #6b7280; }
+
+/* ---------- botões, ações e formulário ---------- */
+
+.botao {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.botao-primario {
+  background: var(--primaria);
+  border-color: var(--primaria);
+  color: #ffffff;
+}
+
+.botao-perigo {
+  border-color: var(--perigo);
+  color: var(--perigo);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.acao {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.acao input {
+  width: 11rem;
+  padding: 0.35rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.formulario {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 26rem;
+  padding: 1.5rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+.formulario input {
+  padding: 0.5rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.formulario .campo-invalido {
+  border-color: var(--perigo);
+}
+
+.erro-campo {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--perigo);
+}
+
+/* ---------- mensagens e página de erro ---------- */
+
+.aviso {
+  padding: 0.75rem 1rem;
+  border: 1px solid;
+  border-radius: 6px;
+}
+
+.aviso p {
+  margin: 0;
+}
+
+.aviso-sucesso {
+  background: #ecfdf3;
+  border-color: var(--sucesso);
+  color: var(--sucesso);
+}
+
+.aviso-erro {
+  background: #fef3f2;
+  border-color: var(--perigo);
+  color: var(--perigo);
+}
+
+.codigo-erro {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--suave);
+}
+
+/* Celular: a tabela rola de lado em vez de espremer as colunas */
+@media (max-width: 40rem) {
+  .tabela {
+    display: block;
+    overflow-x: auto;
+  }
+}

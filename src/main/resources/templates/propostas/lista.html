@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: cabeca('Propostas')}"></head>
+<body>
+<header th:replace="~{layout :: topo}"></header>
+
+<main class="conteudo">
+  <div th:replace="~{layout :: mensagens}"></div>
+
+  <div class="titulo-pagina">
+    <h1>Propostas</h1>
+    <a class="botao botao-primario" th:href="@{/propostas/nova}">Nova proposta</a>
+  </div>
+
+  <p th:if="${#lists.isEmpty(propostas)}" class="vazio">Nenhuma proposta cadastrada ainda.</p>
+
+  <table th:unless="${#lists.isEmpty(propostas)}" class="tabela">
+    <thead>
+      <tr>
+        <th>Proposta</th>
+        <th class="numero">Valor</th>
+        <th class="numero">Prazo (meses)</th>
+        <th>Status</th>
+        <th>Motivo</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="p : ${propostas}">
+        <td class="id"><a th:href="@{/propostas/{id}(id=${p.id})}" th:text="${p.idCurto}">00000000</a></td>
+        <td class="numero" th:insert="~{propostas/fragmentos :: dinheiro(${p.valor})}">R$ 0,00</td>
+        <td class="numero" th:text="${p.prazoMeses}">0</td>
+        <td th:insert="~{propostas/fragmentos :: selo(${p.status})}">Status</td>
+        <td th:text="${p.motivo} ?: '-'">-</td>
+        <td th:insert="~{propostas/fragmentos :: acoes(${p})}">...</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!--/* Página cheia: pode haver mais. O link leva o id da última linha como cursor. */-->
+  <p th:if="${proximaPagina}">
+    <a class="botao" th:href="@{/propostas(depoisDe=${proximaPagina})}">Próxima página</a>
+  </p>
+</main>
+
+<footer th:replace="~{layout :: rodape}"></footer>
+</body>
+</html>

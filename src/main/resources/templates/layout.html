@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!--/* Peças comuns a todas as páginas. Cada página as inclui com th:replace="~{layout :: nome}". */-->
+
+<head th:fragment="cabeca(titulo)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${titulo} - #{app.nome}|">WorkFlow Crédito</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+
+<body>
+
+<header th:fragment="topo" class="topo">
+  <a class="marca" th:href="@{/propostas}" th:text="#{app.nome}">WorkFlow Crédito</a>
+  <nav class="menu">
+    <a th:href="@{/propostas}">Propostas</a>
+    <a th:href="@{/graphiql}">GraphiQL</a>
+  </nav>
+</header>
+
+<!--/* Mensagens flash do Post/Redirect/Get: chegam no modelo do GET seguinte ao redirect. */-->
+<div th:fragment="mensagens" class="mensagens">
+  <p th:if="${sucesso}" class="aviso aviso-sucesso" role="status" th:text="${sucesso}">Feito.</p>
+  <p th:if="${erro}" class="aviso aviso-erro" role="alert" th:text="${erro}">Algo deu errado.</p>
+</div>
+
+<footer th:fragment="rodape" class="rodape">
+  Tela server-side (Spring MVC + Thymeleaf) sobre o mesmo núcleo das APIs GraphQL e REST.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: cabeca(${titulo})}"></head>
+<body>
+<header th:replace="~{layout :: topo}"></header>
+
+<main class="conteudo">
+  <p class="codigo-erro" th:text="${codigo}">000</p>
+  <h1 th:text="${titulo}">Erro</h1>
+  <p th:text="${mensagem}">...</p>
+  <p><a th:href="@{/propostas}">Voltar para a lista de propostas</a></p>
+</main>
+
+<footer th:replace="~{layout :: rodape}"></footer>
+</body>
+</html>
