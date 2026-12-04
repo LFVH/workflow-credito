@@ -2,7 +2,7 @@
 
 A practical study project about a credit application workflow, built to explore Java, Spring Boot, hexagonal architecture, relational persistence, testing, and messaging in a financial domain.
 
-> **Current status:** Phases 1 to 6 are complete. The application includes the domain and use cases, GraphQL and REST APIs, a server-side web screen with Thymeleaf, PostgreSQL persistence with JPA and Flyway, the Outbox pattern with Kafka, and a Docker Compose setup in which a Spring Cloud Gateway is the single entry point.
+> **Current status:** Phases 1 to 6 are complete. The application includes the domain and use cases, GraphQL and REST APIs, a server-side web screen with Thymeleaf, PostgreSQL persistence with JPA and Flyway, the Outbox pattern with Kafka, and a Docker Compose setup in which a Spring Cloud Gateway is the single entry point. On every push to `main`, CI publishes both Docker images to GitHub Container Registry.
 
 ## Goal
 
@@ -125,6 +125,12 @@ sequenceDiagram
 - Cross-cutting concerns live in the gateway: every request gets an `X-Request-Id` (generated, or validated and propagated) that is sent to the application, returned to the client, and logged; a Resilience4j circuit breaker with timeouts answers `503 Service Unavailable` as an RFC 9457 problem detail with `Retry-After` when the application is down or slow.
 - The gateway forwards `X-Forwarded-*` headers only from trusted proxies (`spring.cloud.gateway.server.webflux.trusted-proxies`), and the application honors them (`server.forward-headers-strategy=framework`), so redirects and `Location` headers point to the public address instead of `app:8080`.
 - CI also runs the gateway tests and builds both Docker images.
+
+### Continuous delivery
+
+- On every push to `main`, after the tests and the image build pass, CI publishes both images to GitHub Container Registry: `ghcr.io/lfvh/workflow-credito-app` and `ghcr.io/lfvh/workflow-credito-gateway`.
+- Each image is tagged with its commit (`sha-<7 characters>`) and with `latest`. OCI labels record the source repository and the exact revision, so a running container can be traced back to a commit.
+- The publish job is the only one with `packages: write`. It authenticates with the short-lived `GITHUB_TOKEN` that GitHub Actions creates for each run (no stored secrets) and never runs for pull requests.
 
 ## State machine
 
@@ -289,6 +295,15 @@ Everything goes through the gateway on port 8080:
 
 Stop with `docker compose down` (add `-v` to also delete the PostgreSQL volume).
 
+### Run the published images (no build)
+
+```bash
+docker compose pull app gateway
+docker compose up -d --no-build --wait
+```
+
+To run a specific version, use its commit tag: `IMAGE_TAG=sha-1a2b3c4 docker compose pull app gateway`, then `IMAGE_TAG=sha-1a2b3c4 docker compose up -d --no-build --wait`.
+
 ## GraphQL operations
 
 Create a proposal:
@@ -436,3 +451,4 @@ Optional extensions:
 1. Rate limiting with Redis and JWT validation at the gateway.
 2. Kubernetes with kind (liveness and readiness probes from Spring Boot Actuator).
 3. LocalStack (SQS or S3).
+4. Continuous deployment: deploy the published images to an environment automatically.
