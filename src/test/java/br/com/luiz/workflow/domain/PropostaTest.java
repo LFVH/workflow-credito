@@ -163,8 +163,6 @@ class PropostaTest {
         assertThat(p.eventos()).isEmpty();
     }
 
-    // ===== eventos (fase 5) =====
-
     @Test
     void retirarEventosDevolveNaOrdemEEsvazia() {
         Proposta p = propostaNova();
@@ -175,7 +173,6 @@ class PropostaTest {
             new MudancaDeStatus(p.id(), StatusProposta.RASCUNHO, StatusProposta.EM_ANALISE),
             new MudancaDeStatus(p.id(), StatusProposta.EM_ANALISE, StatusProposta.APROVADA));
 
-        // Cada evento sai uma vez só: a segunda retirada vem vazia.
         assertThat(p.retirarEventos()).isEmpty();
         assertThat(p.eventos()).isEmpty();
     }

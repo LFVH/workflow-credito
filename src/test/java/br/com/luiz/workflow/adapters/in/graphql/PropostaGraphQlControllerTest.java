@@ -119,7 +119,6 @@ class PropostaGraphQlControllerTest {
             .execute()
             .path("propostas").entityList(Object.class).hasSize(0);
 
-        // O controller só repassa: não aplica padrão, não valida.
         verify(service).listar(cursor, 5);
         verifyNoMoreInteractions(service);
     }
@@ -412,10 +411,7 @@ class PropostaGraphQlControllerTest {
         };
     }
 
-    /**
-     * O erro que o graphql-java acrescenta quando um campo não nulo ({@code Proposta!}) fica sem valor.
-     * getMessage() é @Nullable no Spring: um erro pode vir sem mensagem, e aí não é este.
-     */
+    /** O erro que o graphql-java acrescenta quando um campo não nulo ({@code Proposta!}) fica sem valor. */
     private static boolean ehPropagacaoDeNulo(ResponseError erro) {
         String mensagem = erro.getMessage();
         return mensagem != null && mensagem.contains("was declared as a non null type");

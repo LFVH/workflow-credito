@@ -46,8 +46,6 @@ class RoteamentoGatewayTest {
         aplicacao.esquecer();
     }
 
-    // ---------------------------------------------------------------- rotas
-
     @Test
     void encaminhaApiComCaminhoEQueryIntactos() {
         http.get().uri("/api/propostas?limite=5")
@@ -132,8 +130,6 @@ class RoteamentoGatewayTest {
         assertThat(aplicacao.nadaRecebido()).isTrue();
     }
 
-    // ------------------------------------------------------- correlation id
-
     @Test
     void semIdNaRequisicaoOGatewayGeraUmEEnviaParaAAplicacao() {
         String devolvido = http.get().uri("/api/propostas")
@@ -169,8 +165,6 @@ class RoteamentoGatewayTest {
 
         assertThat(aplicacao.proxima().headers().getFirst(REQUEST_ID)).matches(UUID);
     }
-
-    // ----------------------------------------------------------- X-Forwarded
 
     @Test
     void contaParaAAplicacaoQualEraOEnderecoOriginal() {

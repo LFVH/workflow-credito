@@ -23,7 +23,7 @@ class FallbackController {
 
     private static final Logger log = LoggerFactory.getLogger(FallbackController.class);
 
-    /** Mesmo padrão de "type" da API REST (item 06): uma seção por problema em docs/problemas.md. */
+    /** Mesmo padrão de "type" da API REST: uma seção por problema em docs/problemas.md. */
     private static final URI TIPO = URI.create(
         "https://github.com/LFVH/workflow-credito/blob/main/docs/problemas.md#servico-indisponivel");
 

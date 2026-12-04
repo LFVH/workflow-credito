@@ -21,8 +21,6 @@ class ContratoServiceTest {
     private final TransacaoDireta transacao = new TransacaoDireta();
     private final ContratoService service = new ContratoService(contratos, propostas, transacao);
 
-    // ===== gerarPara =====
-
     @Test
     void gerarParaPropostaAprovadaGravaContratoGerado() {
         Proposta proposta = propostaAprovada();
@@ -56,7 +54,7 @@ class ContratoServiceTest {
         Contrato repetido = service.gerarPara(propostaId);
 
         assertThat(repetido.id()).isEqualTo(contratoId);
-        assertThat(repetido.status()).isEqualTo(StatusContrato.ASSINADO); // não "volta" para GERADO
+        assertThat(repetido.status()).isEqualTo(StatusContrato.ASSINADO);
     }
 
     @Test
@@ -79,8 +77,6 @@ class ContratoServiceTest {
             .isInstanceOf(PropostaNaoEncontradaException.class)
             .hasMessageContaining(propostaId.toString());
     }
-
-    // ===== ciclo de vida =====
 
     @Test
     void cicloCompletoDevolveSempreOQueFoiGravado() {
@@ -126,8 +122,6 @@ class ContratoServiceTest {
             .hasMessage("Contrato não encontrado: " + id);
     }
 
-    // ===== consultas =====
-
     @Test
     void buscarPorPropostasDevolveSoAsQueTemContrato() {
         UUID comContrato1 = propostaAprovada().id();
@@ -147,8 +141,6 @@ class ContratoServiceTest {
         assertThat(service.buscarPorPropostas(List.of())).isEmpty();
     }
 
-    // ===== transação (fase 5) =====
-
     @Test
     void gerarEAssinarRodamCadaUmNumaTransacao() {
         UUID propostaId = propostaAprovada().id();
@@ -159,8 +151,6 @@ class ContratoServiceTest {
         assertThat(transacao.execucoes()).isEqualTo(2);
         assertThat(transacao.ativa()).isFalse();
     }
-
-    // ===== apoio =====
 
     /** Proposta aprovada pelo fluxo real, gravada no fake (continua com o objeto devolvido). */
     private Proposta propostaAprovada() {

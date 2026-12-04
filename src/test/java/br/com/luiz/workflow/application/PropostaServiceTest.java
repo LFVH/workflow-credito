@@ -67,8 +67,6 @@ class PropostaServiceTest {
             .isInstanceOf(PropostaNaoEncontradaException.class);
     }
 
-    // ===== lock otimista =====
-
     @Test
     void cadaOperacaoDevolveAPropostaComAVersaoGravada() {
         Proposta criada = service.criar(new BigDecimal("5000"), 12);
@@ -100,8 +98,6 @@ class PropostaServiceTest {
         assertThat(gravada.motivo()).isEqualTo("Cliente desistiu");
         assertThat(gravada.versao()).isEqualTo(2L);
     }
-
-    // ===== paginação keyset =====
 
     @Test
     void listaNaOrdemDeCriacaoRespeitandoOLimite() {
@@ -157,7 +153,7 @@ class PropostaServiceTest {
             }
             tamanhos.add(pagina.size());
             vistas.addAll(ids(pagina));
-            cursor = pagina.getLast().id(); // o cursor é o id da ÚLTIMA da página
+            cursor = pagina.getLast().id();
         }
 
         assertThat(tamanhos).containsExactly(3, 3, 1);
@@ -179,8 +175,6 @@ class PropostaServiceTest {
         // No banco, criada_em não muda no UPDATE: a primeira continua primeira.
         assertThat(ids(service.listar(null, 10))).containsExactlyElementsOf(criadas);
     }
-
-    // ===== eventos e transação (fase 5) =====
 
     @Test
     void criarNaoPublicaEvento() {
@@ -268,12 +262,9 @@ class PropostaServiceTest {
         service.aprovar(id);
 
         assertThat(transacao.execucoes()).isEqualTo(3);
-        assertThat(transacao.ativa()).isFalse(); // nenhuma ficou aberta
+        assertThat(transacao.ativa()).isFalse();
     }
 
-    // ===== apoio =====
-
-    /** Cria propostas em sequência e devolve os ids na ordem de criação. */
     private List<UUID> criarVarias(int quantidade) {
         List<UUID> ids = new ArrayList<>();
         for (int i = 0; i < quantidade; i++) {

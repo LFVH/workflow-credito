@@ -64,7 +64,7 @@ class ContratoRepositoryJpaTest {
         em.clear();
 
         Statistics estatisticas = em.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
-        estatisticas.clear(); // zera a contagem: só o que vem depois interessa
+        estatisticas.clear();
 
         List<Contrato> encontrados = repository.buscarPorPropostaIds(List.of(p1.id(), p2.id(), semContrato.id()));
 

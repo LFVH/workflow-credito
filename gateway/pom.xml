@@ -4,8 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <!-- Mesmo Spring Boot da aplicação. O gateway é um projeto SEPARADO (não é módulo
-       do pom.xml raiz): reativo (WebFlux + Netty), com ciclo de vida próprio. -->
+  <!-- Projeto separado (não é módulo do pom.xml raiz): reativo (WebFlux + Netty), com ciclo de vida próprio. -->
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
@@ -26,7 +25,6 @@
 
   <dependencyManagement>
     <dependencies>
-      <!-- BOM: fixa as versões de todos os projetos Spring Cloud de uma vez -->
       <dependency>
         <groupId>org.springframework.cloud</groupId>
         <artifactId>spring-cloud-dependencies</artifactId>
@@ -38,18 +36,15 @@
   </dependencyManagement>
 
   <dependencies>
-    <!-- O gateway reativo. Nome novo desde o Spring Cloud 2025.0
-         (o antigo spring-cloud-starter-gateway está depreciado). Traz o spring-boot-starter-webflux. -->
+    <!-- Nome novo desde o Spring Cloud 2025.0 (o antigo spring-cloud-starter-gateway está depreciado). -->
     <dependency>
       <groupId>org.springframework.cloud</groupId>
       <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
     </dependency>
-    <!-- Filtro CircuitBreaker com Resilience4j (circuit breaker + time limiter), versão reativa -->
     <dependency>
       <groupId>org.springframework.cloud</groupId>
       <artifactId>spring-cloud-starter-circuitbreaker-reactor-resilience4j</artifactId>
     </dependency>
-    <!-- /actuator/health para o healthcheck do Docker Compose -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-actuator</artifactId>

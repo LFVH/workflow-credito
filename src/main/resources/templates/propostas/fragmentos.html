@@ -1,17 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<!--/* Componentes de proposta, usados pela lista e pelo detalhe. */-->
 <body>
 
 <!--/* Dinheiro em reais, igual em qualquer idioma do navegador: 1500.50 vira R$ 1.500,50 */-->
 <span th:fragment="dinheiro(valor)" class="dinheiro"
       th:text="|R$ ${#numbers.formatDecimal(valor, 1, 'POINT', 2, 'COMMA')}|">R$ 0,00</span>
 
-<!--/* Selo do status: rótulo no messages.properties, cor no app.css (classe status-NOME_DO_ENUM) */-->
 <span th:fragment="selo(status)" class="selo" th:classappend="|status-${status}|"
       th:text="#{|status.${status}|}">Status</span>
 
-<!--/* Um formulário POST por ação permitida. A lista de ações vem pronta do PropostaView. */-->
+<!--/* A lista de ações permitidas vem pronta do PropostaView. */-->
 <div th:fragment="acoes(p)" class="acoes">
   <form th:each="a : ${p.acoes}" method="post" class="acao"
         th:action="@{/propostas/{id}/{caminho}(id=${p.id},caminho=${a.caminho})}"

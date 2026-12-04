@@ -1,9 +1,5 @@
-# Fase 6: o sistema inteiro com um comando:
-#   docker compose up --build --wait
-# Só o gateway publica porta para fora (8080). A aplicação fica na rede interna do compose:
-# quem quiser falar com ela passa pelo gateway. Postgres e Kafka publicam portas só em
-# 127.0.0.1, para inspeção de dentro do Codespace (psql, ferramentas do Kafka, ou o
-# "mvn spring-boot:run" do item 08 com "docker compose up -d postgres kafka").
+# Só o gateway publica porta para fora (8080). A aplicação fica na rede interna do compose.
+# Postgres e Kafka publicam portas só em 127.0.0.1, para inspeção local.
 services:
 
   postgres:
@@ -13,8 +9,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "127.0.0.1:5432:5432"   # só de dentro da máquina; "5432:5432" publicaria para a rede toda.
-                                # 5432: a mesma porta padrão do application.properties (DB_PORT)
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres-dados:/var/lib/postgresql/data
     healthcheck:
@@ -27,23 +22,20 @@ services:
     image: apache/kafka:3.9.1   # mesma versão do kafka-clients gerenciado pelo Spring Boot 3.5.6
     hostname: kafka
     ports:
-      - "127.0.0.1:9092:9092"   # só o listener do host (PLAINTEXT_HOST), só de dentro da máquina
+      - "127.0.0.1:9092:9092"
     environment:
-      # KRaft com nó único: o mesmo processo é broker e controller (sem ZooKeeper)
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: "broker,controller"
       KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
       KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
-      # Dois listeners de clientes:
-      #   PLAINTEXT_HOST -> localhost:9092, para quem roda no host do Codespace
-      #   PLAINTEXT      -> kafka:29092, para os containers desta rede (a aplicação)
+      # PLAINTEXT_HOST -> localhost:9092, para o host
+      # PLAINTEXT      -> kafka:29092, para os containers desta rede
       KAFKA_LISTENERS: "CONTROLLER://:9093,PLAINTEXT_HOST://:9092,PLAINTEXT://:29092"
       KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT_HOST://localhost:9092,PLAINTEXT://kafka:29092"
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT"
       KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
       # Obrigatório quando KAFKA_PROCESS_ROLES é informado (valor do exemplo oficial da Apache)
       CLUSTER_ID: "4L6g3nShT-eMCtK--X86sw"
-      # Um broker só: tudo com replicação 1
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
@@ -59,27 +51,24 @@ services:
       start_period: 20s
 
   app:
-    # Item 11: com "image" e "build" juntos, "docker compose up --build" constrói a imagem e dá
+    # Com "image" e "build" juntos, "docker compose up --build" constrói a imagem e dá
     # este nome a ela; sem "--build", o Compose baixa do registry (onde o CI publica a cada push no main).
     # IMAGE_TAG escolhe a versão (ex.: sha-1a2b3c4); sem ela, latest. O dono vai em minúsculas.
     image: ghcr.io/lfvh/workflow-credito-app:${IMAGE_TAG:-latest}
     build: .
     environment:
-      # Dentro do container, "localhost" é o próprio container: o banco é o serviço "postgres",
-      # na porta INTERNA 5432 do container (a publicada só vale em 127.0.0.1, do lado de fora).
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/workflow_db
       DB_USER: postgres
       DB_PASSWORD: postgres
-      # O listener interno do Kafka (PLAINTEXT, anunciado como kafka:29092)
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      # Placeholders do item 08: relay do outbox e @KafkaListener ligados.
-      # Atenção: este KAFKA_LISTENERS NÃO é o do broker; cada container tem o próprio ambiente.
+      # Ligam o relay do outbox e o @KafkaListener (desligados por padrão, sem Kafka).
+      # Este KAFKA_LISTENERS NÃO é o do broker: cada container tem o próprio ambiente.
       OUTBOX_RELAY: "true"
       KAFKA_LISTENERS: "true"
       # 60% de 1 GB para o heap; o resto fica para metaspace, threads, buffers e o próprio SO
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError"
     expose:
-      - "8080"                  # só documenta. SEM "ports": nada de fora alcança a aplicação
+      - "8080"                  # só documenta; sem "ports", nada de fora alcança a aplicação
     mem_limit: 1g               # sem limite, o MaxRAMPercentage seria calculado sobre a máquina inteira
     depends_on:
       postgres:
@@ -91,22 +80,21 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 90s         # tempo de subida (Flyway, Hibernate, Kafka) sem contar como falha
+      start_period: 90s
     restart: unless-stopped
 
   gateway:
-    image: ghcr.io/lfvh/workflow-credito-gateway:${IMAGE_TAG:-latest}   # mesma regra do app
+    image: ghcr.io/lfvh/workflow-credito-gateway:${IMAGE_TAG:-latest}
     build: ./gateway
     environment:
       APP_URI: http://app:8080
-      # Quem conecta no gateway, aqui, é o proxy de portas do Docker, com um IP da rede do compose
-      # (algo como 172.18.0.1). Confiamos nas faixas privadas (RFC 1918), em regex Java.
-      # Aspas simples: no YAML, as barras invertidas ficam como estão.
+      # Quem conecta no gateway é o proxy de portas do Docker, com um IP da rede do compose
+      # (algo como 172.18.0.1): confiamos nas faixas privadas (RFC 1918), em regex Java.
       GATEWAY_TRUSTED_PROXIES: '10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}'
       # O Netty também usa memória fora do heap (buffers diretos): percentual menor
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError"
     ports:
-      - "8080:8080"             # a ÚNICA porta publicada para fora
+      - "8080:8080"
     mem_limit: 512m
     depends_on:
       - app                     # só a ordem de criação; NÃO espera a aplicação ficar saudável

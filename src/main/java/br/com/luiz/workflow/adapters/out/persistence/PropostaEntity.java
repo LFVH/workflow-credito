@@ -31,16 +31,14 @@ class PropostaEntity {
     private Instant criadaEm;
 
     /**
-     * Lock otimista. Todo UPDATE vira "... versao = lida + 1 WHERE id = ? AND versao = lida";
-     * 0 linhas afetadas = outra operação gravou antes = exceção.
-     * Long (wrapper), não long: versão null = entidade nova, e o Spring Data faz persist
-     * (INSERT direto) em vez de merge (SELECT + INSERT).
+     * Lock otimista. Long (wrapper), não long: versão null = entidade nova, e o Spring Data
+     * faz persist (INSERT direto) em vez de merge (SELECT + INSERT).
      */
     @Version
     @Column(nullable = false)
     private Long versao;
 
-    protected PropostaEntity() {} // exigido pelo JPA
+    protected PropostaEntity() {}
 
     static PropostaEntity de(Proposta p) {
         PropostaEntity e = new PropostaEntity();

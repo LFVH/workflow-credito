@@ -53,10 +53,8 @@ public class ContratoGraphQlController {
     }
 
     /**
-     * Campo Proposta.contrato EM LOTE. O Spring for GraphQL registra este método como um
-     * DataLoader: em vez de resolver o campo proposta a proposta, ele junta as propostas da
-     * resposta e chama este método UMA vez. Uma chamada ao service, um SELECT ... IN.
-     * Retorno em Map: proposta que não está no mapa recebe null (= ainda sem contrato).
+     * Campo Proposta.contrato EM LOTE (DataLoader): uma chamada por resposta, um SELECT ... IN,
+     * evitando o N+1. Proposta que não está no mapa recebe null (= ainda sem contrato).
      * typeName explícito: o Spring deduziria "PropostaPayload" pelo tipo dos elementos da lista.
      */
     @BatchMapping(typeName = "Proposta", field = "contrato")

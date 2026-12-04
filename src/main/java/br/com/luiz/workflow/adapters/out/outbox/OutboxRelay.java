@@ -89,7 +89,7 @@ class OutboxRelay {
         try {
             kafka.send(registro).get(ESPERA_CONFIRMACAO_SEGUNDOS, TimeUnit.SECONDS);
         } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt(); // devolve o pedido de parada a quem gerencia a thread
+            Thread.currentThread().interrupt();
             throw new IllegalStateException("Relay interrompido ao publicar o evento " + pendente.id(), ex);
         } catch (ExecutionException | TimeoutException ex) {
             throw new IllegalStateException(
@@ -97,6 +97,5 @@ class OutboxRelay {
         }
     }
 
-    /** Uma linha pendente do outbox. */
     private record Pendente(UUID id, UUID agregadoId, String payload) {}
 }

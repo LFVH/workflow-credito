@@ -47,7 +47,7 @@ class ContratoRepositoryJpa implements ContratoRepository {
     @Override
     public List<Contrato> buscarPorPropostaIds(Collection<UUID> propostaIds) {
         if (propostaIds.isEmpty()) {
-            return List.of(); // nada a buscar: não vai ao banco
+            return List.of();
         }
         return jpa.findByPropostaIdIn(propostaIds).stream().map(ContratoEntity::paraDominio).toList();
     }

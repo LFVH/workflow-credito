@@ -54,8 +54,6 @@ class ContratoGraphQlControllerTest {
     @MockitoBean
     PropostaService propostaService;
 
-    // ===== query contrato =====
-
     @Test
     void contratoEncontradoDevolveOsCamposDoPayload() {
         Contrato c = contrato(StatusContrato.GERADO);
@@ -95,8 +93,6 @@ class ContratoGraphQlControllerTest {
             .path("contrato").valueIsNull();
     }
 
-    // ===== mutations =====
-
     @Test
     void gerarContratoRepassaOIdDaProposta() {
         Contrato c = contrato(StatusContrato.GERADO);
@@ -122,7 +118,6 @@ class ContratoGraphQlControllerTest {
         when(contratoService.ativar(any())).thenReturn(contrato(StatusContrato.ATIVO));
         when(contratoService.liquidar(any())).thenReturn(contrato(StatusContrato.LIQUIDADO));
 
-        // Aliases: um documento, três mutations; cada resposta sai com o nome do alias.
         graphQlTester.document("""
                 mutation Ciclo($id: ID!) {
                   assinado: assinarContrato(id: $id) { status }
@@ -158,8 +153,6 @@ class ContratoGraphQlControllerTest {
 
         verify(contratoService).cancelar(id, "Cliente desistiu");
     }
-
-    // ===== erros =====
 
     @Test
     void contratoNaoEncontradoViraNotFound() {
@@ -201,8 +194,6 @@ class ContratoGraphQlControllerTest {
 
         gerar(propostaId).errors().satisfy(erroUnico(ErrorType.NOT_FOUND, propostaId.toString()));
     }
-
-    // ===== Proposta.contrato e o N+1: entram nos passos 23 e 27 =====
 
     @Test
     void cadaPropostaTrazOProprioContrato() {
@@ -246,8 +237,6 @@ class ContratoGraphQlControllerTest {
         verify(contratoService, never()).buscarPorProposta(any());
     }
 
-    // ===== apoio =====
-
     private GraphQlTester.Response assinar(UUID id) {
         return graphQlTester.document("""
                 mutation Assinar($id: ID!) { assinarContrato(id: $id) { id } }
@@ -281,13 +270,11 @@ class ContratoGraphQlControllerTest {
         };
     }
 
-    /** O mesmo critério do PropostaGraphQlControllerTest. */
     private static boolean ehPropagacaoDeNulo(ResponseError erro) {
         String mensagem = erro.getMessage();
         return mensagem != null && mensagem.contains("was declared as a non null type");
     }
 
-    /** Contrato de uma proposta qualquer, já gravado (versão 0), no status pedido. */
     private static Contrato contrato(StatusContrato status) {
         String motivo = (status == StatusContrato.CANCELADO) ? "Cliente desistiu" : null;
         return Contrato.reconstituir(UUID.randomUUID(), UUID.randomUUID(), new BigDecimal("15000.00"), 36,
@@ -310,7 +297,6 @@ class ContratoGraphQlControllerTest {
         });
     }
 
-    /** Proposta aprovada qualquer (o mock do PropostaService é quem a "devolve"). */
     private static Proposta propostaAprovada() {
         return Proposta.reconstituir(UUID.randomUUID(), new BigDecimal("15000.00"), 36,
             StatusProposta.APROVADA, null, 0L);

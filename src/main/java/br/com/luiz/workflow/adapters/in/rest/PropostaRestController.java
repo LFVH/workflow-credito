@@ -52,8 +52,8 @@ public class PropostaRestController {
     }
 
     /**
-     * Uma página por cursor (item 05). Os dois parâmetros são opcionais: sem limite, o service
-     * aplica o padrão; sem cursor, é a primeira página. Lista vazia = não há mais propostas.
+     * Uma página por cursor. Os dois parâmetros são opcionais: sem limite, o service aplica
+     * o padrão; sem cursor, é a primeira página. Lista vazia = não há mais propostas.
      */
     @GetMapping
     public List<PropostaResponse> listar(@RequestParam(required = false) UUID depoisDe,

@@ -63,7 +63,7 @@ class OutboxPublicadorDeEventosTest {
             assertThat(linha.get("agregado_tipo")).isEqualTo("Proposta");
             assertThat(linha.get("tipo_evento")).isEqualTo("PropostaStatusAlterado");
             assertThat(linha.get("proposta_id")).isEqualTo(propostaId.toString());
-            assertThat(linha.get("evento_id")).isEqualTo(linha.get("id").toString()); // id da linha = eventoId
+            assertThat(linha.get("evento_id")).isEqualTo(linha.get("id").toString());
             assertThat(linha.get("ocorrido_em")).isNotNull();
             assertThat(linha.get("publicado_em")).isNull(); // pendente: quem publica é o relay
             assertThat(linha.get("tentativas")).isEqualTo(0);

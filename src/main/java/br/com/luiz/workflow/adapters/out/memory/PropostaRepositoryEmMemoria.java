@@ -50,14 +50,14 @@ public class PropostaRepositoryEmMemoria implements PropostaRepository {
 
     @Override
     public synchronized List<Proposta> listar(UUID depoisDe, int limite) {
-        Stream<Proposta> naOrdem = banco.values().stream(); // ordem de inserção
+        Stream<Proposta> naOrdem = banco.values().stream();
         if (depoisDe != null) {
             if (!banco.containsKey(depoisDe)) {
                 return List.of(); // como no SQL: subconsulta sem linha => comparação NULL => nada
             }
             naOrdem = naOrdem
-                .dropWhile(p -> !p.id().equals(depoisDe)) // descarta as anteriores ao cursor...
-                .skip(1);                                  // ...e o próprio cursor
+                .dropWhile(p -> !p.id().equals(depoisDe))
+                .skip(1);
         }
         return naOrdem.limit(limite).map(p -> copia(p, p.versao())).toList();
     }

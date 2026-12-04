@@ -20,7 +20,7 @@ public class TransacaoDireta implements Transacao {
         try {
             return trabalho.get();
         } finally {
-            abertas--; // roda mesmo se o trabalho lançar exceção
+            abertas--;
         }
     }
 

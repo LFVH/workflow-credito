@@ -1,8 +1,6 @@
 /*
- * Melhoria progressiva: a tela funciona sem este arquivo. Com ele:
- * 1. formulários com data-confirm (reprovar, cancelar) pedem confirmação antes de enviar;
- * 2. depois do envio, os botões do formulário ficam desligados (evita o clique duplo).
- * A proteção de verdade contra repetição continua no servidor (PRG e regras do domínio).
+ * Melhoria progressiva: a tela funciona sem este arquivo. A proteção de verdade contra
+ * envio repetido continua no servidor (PRG e regras do domínio).
  */
 document.addEventListener('submit', (evento) => {
   const formulario = evento.target;

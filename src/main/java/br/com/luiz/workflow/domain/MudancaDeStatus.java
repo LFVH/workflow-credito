@@ -1,4 +1,3 @@
-// MudancaDeStatus.java
 package br.com.luiz.workflow.domain;
 
 import java.util.UUID;

@@ -31,7 +31,7 @@ class ContratoRepositoryEmMemoriaTest {
     void cadaSalvarIncrementaAVersaoEACopiaLidaNaoMudaOGuardado() {
         Contrato salvo = repository.salvar(contratoNovo());
 
-        repository.buscarPorId(salvo.id()).orElseThrow().assinar(); // alterou a cópia e NÃO salvou
+        repository.buscarPorId(salvo.id()).orElseThrow().assinar();
         assertThat(repository.buscarPorId(salvo.id()).orElseThrow().status()).isEqualTo(StatusContrato.GERADO);
 
         salvo.assinar(); // continua com o objeto DEVOLVIDO pelo salvar

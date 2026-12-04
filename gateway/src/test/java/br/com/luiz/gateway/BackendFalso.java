@@ -34,7 +34,7 @@ final class BackendFalso implements AutoCloseable {
         this.servidor.start();
     }
 
-    /** Sobe numa porta livre de 127.0.0.1 (porta 0 = o sistema operacional escolhe). */
+    /** Sobe numa porta livre de 127.0.0.1. */
     static BackendFalso iniciar() {
         try {
             return new BackendFalso(HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0));

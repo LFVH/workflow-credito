@@ -1,4 +1,4 @@
--- Outbox transacional (fase 5). Cada mudança de status grava aqui um evento, na MESMA
+-- Outbox transacional. Cada mudança de status grava aqui um evento, na MESMA
 -- transação do UPDATE da proposta. Um relay lê as linhas pendentes e publica no Kafka.
 CREATE TABLE outbox_evento (
     id            UUID         PRIMARY KEY,               -- = eventoId (vai no payload e no header)

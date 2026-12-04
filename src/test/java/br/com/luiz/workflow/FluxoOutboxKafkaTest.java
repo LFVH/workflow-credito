@@ -38,8 +38,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.kafka.KafkaContainer;
 
 /**
- * O fluxo inteiro da fase 5, com Postgres e Kafka de verdade (Testcontainers).
- * Pulado sem Docker (notebook); roda no GitHub Actions e no Codespaces.
+ * O fluxo inteiro do outbox, com Postgres e Kafka de verdade (Testcontainers).
+ * Pulado sem Docker; roda no GitHub Actions e no Codespaces.
  * Sem @Transactional na classe: cada caso de uso faz COMMIT de verdade, senão o relay
  * (outra thread, outra transação) nunca veria as linhas do outbox.
  */
@@ -132,7 +132,6 @@ class FluxoOutboxKafkaTest {
                 new String(registro.headers().lastHeader("eventoId").value(), StandardCharsets.UTF_8)))
             .containsExactlyElementsOf(idsNoOutbox);
 
-        // E o relay marcou as duas linhas como publicadas.
         await().atMost(TEMPO_MAXIMO).untilAsserted(() -> assertThat(pendentesNoOutbox(id)).isZero());
     }
 
@@ -169,8 +168,6 @@ class FluxoOutboxKafkaTest {
         assertThat(registrosNoInbox(eventoId)).isEqualTo(1);
         assertThat(contratoService.buscarPorPropostas(List.of(id))).hasSize(1);
     }
-
-    // ===== apoio =====
 
     /** Cria, envia para análise e aprova pelo caso de uso real (três transações com commit). */
     private UUID aprovada() {

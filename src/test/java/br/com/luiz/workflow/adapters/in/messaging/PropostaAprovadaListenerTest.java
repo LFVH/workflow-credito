@@ -63,7 +63,7 @@ class PropostaAprovadaListenerTest {
         String mensagem = mensagem(eventoId, propostaId, "APROVADA");
 
         listener.aoReceber(mensagem);
-        listener.aoReceber(mensagem); // o Kafka entregou de novo: mesmo eventoId
+        listener.aoReceber(mensagem);
 
         verify(contratoService, times(1)).gerarPara(propostaId);
         assertThat(processados).containsExactly(eventoId);

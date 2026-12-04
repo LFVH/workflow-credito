@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * Traduz as exceções da aplicação e do domínio em ProblemDetail (RFC 9457), só para os
  * controllers deste pacote. Os erros do próprio Spring MVC (400, 405, 415...) ficam com o
  * handler do Spring Boot (spring.mvc.problemdetails.enabled), que tem @Order(0) e por isso
- * é consultado ANTES deste: ver o passo 14 do item 06.
+ * é consultado ANTES deste.
  */
 @RestControllerAdvice(basePackageClasses = PropostaRestController.class)
 @Order(Ordered.LOWEST_PRECEDENCE)
@@ -38,7 +38,7 @@ public class RestErrorHandler {
         return problema(HttpStatus.CONFLICT, "transicao-invalida", "Transição de status inválida", ex);
     }
 
-    /** Lock otimista (item 04): outra operação gravou antes. Releia e decida de novo. */
+    /** Lock otimista: outra operação gravou antes. Releia e decida de novo. */
     @ExceptionHandler
     @ResponseStatus(HttpStatus.CONFLICT)
     public ProblemDetail desatualizada(PropostaDesatualizadaException ex) {

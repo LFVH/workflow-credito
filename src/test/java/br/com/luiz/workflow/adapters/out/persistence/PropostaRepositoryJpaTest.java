@@ -68,8 +68,6 @@ class PropostaRepositoryJpaTest {
         assertThat(repository.buscarPorId(UUID.randomUUID())).isEmpty();
     }
 
-    // ===== lock otimista (@Version) =====
-
     @Test
     void propostaNovaGravaVersaoZeroECadaAlteracaoIncrementa() {
         Proposta salva = repository.salvar(Proposta.nova(new BigDecimal("5000.00"), 12));
@@ -126,7 +124,6 @@ class PropostaRepositoryJpaTest {
             .isInstanceOf(PropostaDesatualizadaException.class);
     }
 
-    // ===== paginação keyset =====
     // O @DataJpaTest roda cada teste numa transação só: todo INSERT daqui recebe o MESMO
     // criada_em (DEFAULT now() = início da transação). O empate acontece de graça.
 
@@ -177,8 +174,6 @@ class PropostaRepositoryJpaTest {
         assertThat(repository.listar(UUID.randomUUID(), 10)).isEmpty();
     }
 
-    // ===== apoio =====
-
     private static Proposta emAnalise() {
         Proposta p = Proposta.nova(new BigDecimal("10000.00"), 24);
         p.enviarParaAnalise();
@@ -194,14 +189,12 @@ class PropostaRepositoryJpaTest {
             StatusProposta.RASCUNHO, null, null));
     }
 
-    /** Simula uma proposta criada depois: empurra o criada_em uma hora para frente. */
     private void criadaUmaHoraDepois(UUID id) {
         em.createNativeQuery("UPDATE proposta SET criada_em = criada_em + interval '1 hour' WHERE id = :id")
             .setParameter("id", id)
             .executeUpdate();
     }
 
-    /** id(1) = 00000000-0000-0000-0000-000000000001, e assim por diante. */
     private static UUID id(int n) {
         return UUID.fromString("00000000-0000-0000-0000-%012d".formatted(n));
     }

@@ -11,8 +11,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 class ContratoTest {
 
-    // ===== geração =====
-
     @Test
     void gerarParaPropostaAprovadaCopiaAsCondicoesAprovadas() {
         Proposta proposta = propostaAprovada();
@@ -39,8 +37,6 @@ class ContratoTest {
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining(status.name());
     }
-
-    // ===== ciclo de vida =====
 
     @Test
     void cicloCompletoAteALiquidacao() {
@@ -97,8 +93,6 @@ class ContratoTest {
         assertThat(c.status()).isEqualTo(StatusContrato.GERADO);
     }
 
-    // ===== reconstituição =====
-
     @Test
     void reconstituirRestauraOEstadoGravado() {
         UUID id = UUID.randomUUID();
@@ -115,8 +109,6 @@ class ContratoTest {
         assertThat(c.motivo()).isEqualTo("Fraude detectada");
         assertThat(c.versao()).isEqualTo(4L);
     }
-
-    // ===== apoio =====
 
     /** Proposta aprovada pelo fluxo real do domínio. */
     private static Proposta propostaAprovada() {

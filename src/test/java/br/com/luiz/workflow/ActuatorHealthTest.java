@@ -16,7 +16,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 /**
  * O healthcheck do Docker Compose chama /actuator/health dentro do container: é contrato
  * de operação. Contexto inteiro com Postgres de verdade (Testcontainers); o Kafka não é
- * necessário porque relay e listeners ficam desligados por padrão (item 08).
+ * necessário porque relay e listeners ficam desligados por padrão.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers(disabledWithoutDocker = true)

@@ -41,7 +41,7 @@ class PropostaRepositoryEmMemoriaTest {
     void alterarACopiaLidaSemSalvarNaoMudaOQueEstaGuardado() {
         UUID id = repository.salvar(Proposta.nova(new BigDecimal("5000"), 12)).id();
 
-        repository.buscarPorId(id).orElseThrow().enviarParaAnalise(); // alterou e NÃO salvou
+        repository.buscarPorId(id).orElseThrow().enviarParaAnalise();
 
         assertThat(repository.buscarPorId(id).orElseThrow().status()).isEqualTo(StatusProposta.RASCUNHO);
     }

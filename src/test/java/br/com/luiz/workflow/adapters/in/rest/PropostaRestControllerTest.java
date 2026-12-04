@@ -54,8 +54,6 @@ class PropostaRestControllerTest {
         return Proposta.reconstituir(id, new BigDecimal("1500.50"), 12, status, motivo, versao);
     }
 
-    // ---------- criação ----------
-
     @Test
     void criarDevolve201ComLocationEValorEmTexto() throws Exception {
         when(service.criar(any(), anyInt())).thenReturn(proposta(ID, StatusProposta.RASCUNHO, null, 0L));
@@ -109,8 +107,6 @@ class PropostaRestControllerTest {
             .andExpect(jsonPath("$.valor").value("1000"));
     }
 
-    // ---------- consulta ----------
-
     @Test
     void buscarDevolveAPropostaComTransicoesEmOrdemFixa() throws Exception {
         when(service.buscar(ID)).thenReturn(Optional.of(proposta(ID, StatusProposta.EM_ANALISE, null, 1L)));
@@ -148,8 +144,6 @@ class PropostaRestControllerTest {
         verifyNoInteractions(service);
     }
 
-    // ---------- listagem ----------
-
     @Test
     void listarSemParametrosDeixaOServiceAplicarOPadrao() throws Exception {
         when(service.listar(null, null)).thenReturn(List.of(
@@ -164,7 +158,7 @@ class PropostaRestControllerTest {
             .andExpect(jsonPath("$[1].valor").value("1500.50"))
             .andExpect(jsonPath("$[1].motivo").value("Cliente desistiu"));
 
-        // O padrão de 20 é regra do service (item 05): o controller não inventa limite.
+        // O padrão de 20 é regra do service: o controller não inventa limite.
         verify(service).listar(null, null);
     }
 
@@ -192,8 +186,6 @@ class PropostaRestControllerTest {
             .andExpect(jsonPath("$.type").value(TIPO + "dados-invalidos"))
             .andExpect(jsonPath("$.detail").value("Limite deve estar entre 1 e 100"));
     }
-
-    // ---------- transições ----------
 
     @Test
     void envioParaAnaliseChamaOCasoDeUso() throws Exception {
@@ -265,8 +257,6 @@ class PropostaRestControllerTest {
 
         verify(service).cancelar(ID, "Cliente desistiu da operação");
     }
-
-    // ---------- erros ----------
 
     @Test
     void transicaoInvalidaDevolve409() throws Exception {

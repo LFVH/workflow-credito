@@ -48,7 +48,7 @@ public class PropostaTelaController {
         List<PropostaView> pagina = service.listar(depoisDe, null).stream().map(PropostaView::de).toList();
         model.addAttribute("propostas", pagina);
         if (pagina.size() == PropostaService.LIMITE_PADRAO) {
-            model.addAttribute("proximaPagina", pagina.getLast().id()); // getLast(): Java 21
+            model.addAttribute("proximaPagina", pagina.getLast().id());
         }
         return "propostas/lista";
     }

@@ -43,7 +43,6 @@ import org.springframework.test.web.servlet.MockMvc;
 @WebMvcTest(PropostaTelaController.class)
 class PropostaTelaControllerTest {
 
-    /** Usado nas transições: o controller redireciona para o id do caminho. */
     private static final UUID ID = UUID.fromString("3f1c2b9e-8a4d-4c6b-9f0e-1a2b3c4d5e6f");
 
     @Autowired
@@ -51,8 +50,6 @@ class PropostaTelaControllerTest {
 
     @MockitoBean
     PropostaService service;
-
-    // ---------- lista ----------
 
     @Test
     void raizRedirecionaParaALista() throws Exception {
@@ -105,8 +102,6 @@ class PropostaTelaControllerTest {
             .andExpect(content().string(containsString("/propostas?depoisDe=" + pagina.getLast().id())));
     }
 
-    // ---------- detalhe e páginas de erro ----------
-
     @Test
     void detalheMostraAPropostaComMotivo() throws Exception {
         Proposta p = cancelada();
@@ -143,8 +138,6 @@ class PropostaTelaControllerTest {
 
         verifyNoInteractions(service);
     }
-
-    // ---------- criação (Post/Redirect/Get) ----------
 
     @Test
     void formularioDeNovaPropostaComecaVazio() throws Exception {
@@ -221,7 +214,6 @@ class PropostaTelaControllerTest {
             .andExpect(content().string(containsString("Proposta criada.")));
     }
 
-    // ---------- transições ----------
     // O controller não usa o retorno do service (o GET depois do redirect relê a proposta),
     // então os casos de sucesso não precisam de stub: o verify prova a chamada.
 
@@ -328,7 +320,6 @@ class PropostaTelaControllerTest {
         String base = "/propostas/" + pendente.id();
         mvc.perform(get("/propostas"))
             .andExpect(status().isOk())
-            // Em análise: pode pedir documentos, aprovar, reprovar e cancelar; não pode "enviar" de novo.
             .andExpect(content().string(containsString(base + "/pedido-de-documentos")))
             .andExpect(content().string(containsString(base + "/aprovacao")))
             .andExpect(content().string(containsString(base + "/reprovacao")))
@@ -341,7 +332,7 @@ class PropostaTelaControllerTest {
             .andExpect(content().string(containsString("Nenhuma ação disponível")));
     }
 
-    // ---------- apoio: só a API pública do domínio (nada de reconstituir) ----------
+    // Só a API pública do domínio (nada de reconstituir).
 
     private static Proposta rascunho() {
         return Proposta.nova(new BigDecimal("1500.50"), 12);

@@ -1,25 +1,18 @@
 # syntax=docker/dockerfile:1
 
-# =============================================================================
-# Imagem do gateway (Spring Cloud Gateway). Mesmo molde da imagem da aplicação.
-# O contexto do build é a pasta gateway/: docker build -t workflow-gateway:dev ./gateway
-# =============================================================================
-
-# ---------- Estágio 1: build ----------
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
 
 COPY pom.xml .
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp dependency:go-offline
 
-# Os testes do gateway rodam no CI (job "gateway") e no notebook.
+# Os testes do gateway rodam no CI (job "gateway").
 COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp package -DskipTests
 
 RUN cp target/*.jar application.jar \
  && java -Djarmode=tools -jar application.jar extract --layers --destination extraido
 
-# ---------- Estágio 2: runtime ----------
 FROM eclipse-temurin:21-jre-noble
 WORKDIR /app
 
@@ -33,8 +26,7 @@ COPY --from=build /build/extraido/application/ ./
 
 USER gateway
 
-# No notebook o gateway usa a 8000 (application.yml); dentro do container, a 8080.
-# Variável de ambiente vence o application.yml.
+# Fora do container o gateway usa a 8000 (application.yml); aqui dentro, a 8080.
 ENV SERVER_PORT=8080
 EXPOSE 8080
 

@@ -39,7 +39,7 @@ class ContratoEntity {
     @Column(nullable = false)
     private Long versao;
 
-    protected ContratoEntity() {} // exigido pelo JPA
+    protected ContratoEntity() {}
 
     static ContratoEntity de(Contrato c) {
         ContratoEntity e = new ContratoEntity();

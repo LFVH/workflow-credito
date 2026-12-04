@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<!--/* Peças comuns a todas as páginas. Cada página as inclui com th:replace="~{layout :: nome}". */-->
 
 <head th:fragment="cabeca(titulo)">
   <meta charset="UTF-8">
@@ -20,7 +19,6 @@
   </nav>
 </header>
 
-<!--/* Mensagens flash do Post/Redirect/Get: chegam no modelo do GET seguinte ao redirect. */-->
 <div th:fragment="mensagens" class="mensagens">
   <p th:if="${sucesso}" class="aviso aviso-sucesso" role="status" th:text="${sucesso}">Feito.</p>
   <p th:if="${erro}" class="aviso aviso-erro" role="alert" th:text="${erro}">Algo deu errado.</p>
