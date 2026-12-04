@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hexágono da Esteira</title>
-<meta name="description" content="Apresentação interativa da arquitetura hexagonal do WorkFlow Crédito (Java 21, Spring Boot 3, PostgreSQL, Kafka, Spring Cloud Gateway): 30 peças reais do código montadas nas 6 fases, com simulação de uma aprovação que atravessa as camadas até gerar o contrato pelo Kafka.">
+<meta name="description" content="Apresentação interativa da arquitetura hexagonal do WorkFlow Crédito (Java 21, Spring Boot 3, PostgreSQL, Kafka, Spring Cloud Gateway): 32 peças reais do código montadas em 7 fases, com simulação de uma aprovação que atravessa as camadas até gerar o contrato pelo Kafka.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: palco quadrado com o hexágono à esquerda, bancada de controle e ficha da peça à direita; empilha no celular. */
 :root {
   --bg: #eef0f3;
   --surface: #ffffff;
@@ -158,7 +157,7 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
   <header>
     <div class="eyebrow">workflow-credito · arquitetura hexagonal</div>
     <h1>Hexágono da Esteira de Crédito</h1>
-    <p class="lede">Cada peça é uma parte real do projeto. O domínio fica no centro, em Java puro. Os casos de uso e os ports cercam o domínio; Spring, GraphQL, REST e PostgreSQL encaixam por fora como adaptadores. Na borda, Kafka, Docker Compose e o gateway, que é a única porta de entrada.</p>
+    <p class="lede">Cada peça é uma parte real do projeto. O domínio fica no centro, em Java puro. Os casos de uso e os ports cercam o domínio; Spring, GraphQL, REST, a tela Thymeleaf e o PostgreSQL encaixam por fora como adaptadores. Na borda, Kafka, Docker Compose, o gateway, que é a única porta de entrada, e o CI que publica as imagens.</p>
   </header>
 
   <div class="main">
@@ -212,6 +211,7 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
     { n: 4, tag: 'Fase 4', name: 'Lock otimista, REST e Contrato' },
     { n: 5, tag: 'Fase 5', name: 'Outbox e Kafka' },
     { n: 6, tag: 'Fase 6', name: 'Docker Compose e Gateway' },
+    { n: 7, tag: 'Fase 7', name: 'Tela Thymeleaf e entrega contínua' },
   ];
   const LAST = PHASES[PHASES.length - 1].n;
   const D = 'br/com/luiz/workflow/';
@@ -253,8 +253,10 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
       d: 'OutboxPublicadorDeEventos grava cada evento em outbox_evento (payload em jsonb) na mesma transação da proposta. Sem escrita dupla: o status novo e o evento são confirmados juntos, ou nenhum dos dois.' },
     { id: 'tc', ring: 2, a: 60, half: 1, ph: 3, t: 'Testcontainers', s: 'Postgres e Kafka reais', f: 'src/test/java/' + D + 'FluxoOutboxKafkaTest.java',
       d: 'Testes de integração contra PostgreSQL e Kafka de verdade em containers. FluxoOutboxKafkaTest cobre do INSERT na outbox ao contrato gerado, incluindo o rollback e a reentrega. Sem Docker, são pulados; no CI, rodam.' },
-    { id: 'rest', ring: 2, a: 120, ph: 4, t: 'REST · Spring MVC', s: 'entrada · RFC 9457', f: D + 'adapters/in/rest/',
+    { id: 'rest', ring: 2, a: 120, half: -1, ph: 4, t: 'REST', s: 'entrada · RFC 9457', f: D + 'adapters/in/rest/',
       d: 'Segundo adaptador de entrada para os mesmos casos de uso, sem mudar o domínio nem o service. Transições são ações (POST /api/propostas/{id}/aprovacao), a criação devolve 201 com Location e os erros saem como application/problem+json.' },
+    { id: 'web', ring: 2, a: 120, half: 1, ph: 7, t: 'Thymeleaf', s: 'entrada · tela HTML', f: D + 'adapters/in/web/',
+      d: 'Terceiro adaptador de entrada: HTML renderizado no servidor em /propostas, com uma ação por transição permitida. Todo POST segue Post/Redirect/Get com mensagem flash, então o F5 nunca reenvia uma decisão de crédito. Erros de regra viram mensagem na tela; proposta inexistente e id inválido viram páginas 404 e 400 em HTML.' },
     { id: 'gql', ring: 2, a: 180, ph: 2, t: 'Spring for GraphQL', s: 'entrada · GraphiQL', f: D + 'adapters/in/graphql/',
       d: 'schema.graphqls, controllers e GraphQlErrorHandler. O scalar Decimal mantém o valor exato, e @BatchMapping (DataLoader) busca os contratos da página inteira num SELECT só, sem N+1.' },
     { id: 'boot', ring: 2, a: 240, half: -1, ph: 2, t: 'Spring Boot 3.5', s: 'BeansConfig · Maven', f: D + 'config/BeansConfig.java',
@@ -264,8 +266,10 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
     { id: 'pg', ring: 2, a: 300, ph: 3, t: 'PostgreSQL + Flyway', s: 'V1 a V7 em SQL puro', f: 'src/main/resources/db/migration/',
       d: 'As constraints espelham o domínio: CHECK de valor, prazo, status e motivo. Depois vieram a versão (V3), o índice da paginação (V4), o contrato (V5), a outbox (V6) e o inbox (V7).' },
     // Mensageria e implantação
-    { id: 'ci', ring: 3, a: 0, ph: 3, t: 'GitHub Actions', s: 'CI · nenhum teste pulado', f: '.github/workflows/ci.yml',
+    { id: 'ci', ring: 3, a: 0, half: -1, ph: 3, t: 'GitHub Actions', s: 'CI · sem teste pulado', f: '.github/workflows/ci.yml',
       d: 'A cada push: testes da API e do gateway numa máquina com Docker e build das duas imagens. Um passo final derruba o build se algum teste sair como skipped.' },
+    { id: 'cd', ring: 3, a: 0, half: 1, ph: 7, t: 'GHCR', s: 'CD · imagem por commit', f: '.github/workflows/ci.yml',
+      d: 'A cada push no main, depois dos testes e do build, o job publicar envia as duas imagens ao GitHub Container Registry com as tags sha-<commit> e latest. Só ele tem packages: write, com o GITHUB_TOKEN efêmero do Actions, e nunca roda em pull request.' },
     { id: 'relay', ring: 3, a: 60, half: -1, ph: 5, t: 'OutboxRelay', s: 'SKIP LOCKED · a cada 1 s', f: D + 'adapters/out/outbox/OutboxRelay.java',
       d: 'Lê as linhas pendentes com SELECT ... FOR UPDATE SKIP LOCKED (duas instâncias nunca pegam a mesma), publica no Kafka e marca publicado_em. Se um envio falha, para o lote para manter a ordem.' },
     { id: 'kafka', ring: 3, a: 60, half: 1, ph: 5, t: 'Kafka', s: 'KRaft · 3 partições', f: 'compose.yaml',
@@ -273,7 +277,7 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
     { id: 'listener', ring: 3, a: 120, ph: 5, t: 'PropostaAprovadaListener', s: 'consumidor · inbox', f: D + 'adapters/in/messaging/PropostaAprovadaListener.java',
       d: 'Grupo workflow-contratos. Ignora o que não é APROVADA; na aprovação, registra o eventoId em evento_processado e chama gerarPara na mesma transação. Uma reentrega é ignorada.' },
     { id: 'gw', ring: 3, a: 180, ph: 6, t: 'Spring Cloud Gateway', s: 'entrada única · 8080', f: 'gateway/',
-      d: 'Projeto Spring Boot separado (WebFlux) e única porta publicada: a API só é alcançável dentro da rede do Compose. Toda requisição sai com um X-Request-Id, gerado ou validado.' },
+      d: 'Projeto Spring Boot separado (WebFlux) e única porta publicada: a API só é alcançável dentro da rede do Compose. Toda requisição sai com um X-Request-Id, gerado ou validado. Roteia as APIs e a tela.' },
     { id: 'cb', ring: 3, a: 240, half: -1, ph: 6, t: 'Resilience4j', s: 'circuit breaker · 503', f: 'gateway/src/main/java/br/com/luiz/gateway/FallbackController.java',
       d: 'Com a API fora do ar ou lenta, o gateway responde 503 com ProblemDetail (RFC 9457) e Retry-After, em vez de deixar o cliente esperando.' },
     { id: 'compose', ring: 3, a: 300, ph: 6, t: 'Docker Compose', s: '4 serviços · healthcheck', f: 'compose.yaml',
@@ -319,7 +323,7 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
     const pts = p.ring === 0
       ? [[0, 0], E(r2, s0), E(r2, s1)]
       : [E(r1, s0), E(r2, s0), E(r2, s1), E(r1, s1)];
-    p.m = c + h * 15; // ângulo do rótulo
+    p.m = c + h * 15;
     const lr = (p.ring === 0 ? r2 * 0.68 : (r1 + r2) / 2) * COS30 / Math.cos(rad(p.m - c));
     const [lx, ly] = P(lr, p.m);
     p.lx = lx; p.ly = ly;
@@ -338,7 +342,6 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
   });
   const dot = el('circle', { id: 'dot', r: 9, cx: -350, cy: 0, opacity: 0 }, svg);
 
-  // Ficha da peça
   let sel = null;
   function show(p) {
     const ph = PHASES.find(x => x.n === p.ph);
@@ -352,7 +355,7 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
     card.innerHTML = `
       <div class="meta"><span class="chip">Toque numa peça</span></div>
       <h2>Por que um hexágono?</h2>
-      <p>As regras de crédito ficam no centro e não dependem de nada. Tudo o que é tecnologia encaixa por fora através de um port. Por isso o PostgreSQL substituiu o repositório em memória sem mudar o service, e o REST entrou ao lado do GraphQL sem mudar o domínio.</p>
+      <p>As regras de crédito ficam no centro e não dependem de nada. Tudo o que é tecnologia encaixa por fora através de um port. Por isso o PostgreSQL substituiu o repositório em memória sem mudar o service, e o REST e a tela Thymeleaf entraram ao lado do GraphQL sem mudar o domínio.</p>
       <div class="path">${PIECES.length} peças · ${PHASES.length} fases · todas no código</div>`;
   }
   function select(p) {
@@ -361,7 +364,6 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
     if (sel) { sel.g.classList.add('sel'); show(sel); } else intro();
   }
 
-  // Montagem
   const order = [...PIECES].sort((x, y) => x.ph - y.ph || x.ring - y.ring || x.m - y.m);
   let phase = LAST;
   function scatter(p) {
@@ -409,7 +411,6 @@ code, .path { font-family: var(--mono); font-size: 12.5px; }
   document.getElementById('btnAll').onclick = () => { run++; clearSim(); setPhase(LAST, { stagger: 30 }); };
   document.getElementById('btnApart').onclick = () => { run++; clearSim(); setPhase(0, { stagger: 25 }); };
 
-  // Simulação de uma requisição atravessando as camadas
   const OK = [
     ['gw', 'Entra pelo gateway (porta 8080), que dá à requisição um <code>X-Request-Id</code>'],
     ['gql', 'Chega <code>aprovarProposta(id)</code> pelo GraphQL'],
