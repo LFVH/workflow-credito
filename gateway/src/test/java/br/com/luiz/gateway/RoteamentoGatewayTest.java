@@ -87,6 +87,33 @@ class RoteamentoGatewayTest {
     }
 
     @Test
+    void encaminhaATelaComOsArquivosEstaticos() {
+        for (String caminho : new String[] {"/", "/propostas", "/propostas/nova", "/css/app.css", "/js/app.js"}) {
+            http.get().uri(caminho)
+                .exchange()
+                .expectStatus().isOk();
+
+            assertThat(aplicacao.proxima().caminho()).isEqualTo(caminho);
+        }
+    }
+
+    @Test
+    void encaminhaOFormularioDeUmaAcaoDaTela() {
+        String formulario = "motivo=Renda+insuficiente";
+
+        http.post().uri("/propostas/3f1c2b9e-8a4d-4c6b-9f0e-1a2b3c4d5e6f/reprovacao")
+            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            .bodyValue(formulario)
+            .exchange()
+            .expectStatus().isOk();
+
+        Recebida recebida = aplicacao.proxima();
+        assertThat(recebida.metodo()).isEqualTo("POST");
+        assertThat(recebida.caminho()).isEqualTo("/propostas/3f1c2b9e-8a4d-4c6b-9f0e-1a2b3c4d5e6f/reprovacao");
+        assertThat(recebida.corpo()).isEqualTo(formulario);
+    }
+
+    @Test
     void caminhoForaDasRotasNaoChegaNaAplicacao() {
         http.get().uri("/admin/usuarios")
             .exchange()
