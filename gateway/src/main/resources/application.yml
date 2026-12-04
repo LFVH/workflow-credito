@@ -19,11 +19,12 @@ spring:
             connect-timeout: 2000   # ms para abrir a conexão com a aplicação
             response-timeout: 4s    # espera máxima pela resposta (menor que o time limiter)
           routes:
-            # Uma aplicação atrás do gateway => uma rota. Os três padrões vão para o mesmo destino.
+            # Uma aplicação atrás do gateway => uma rota. Todos os padrões vão para o mesmo destino:
+            # as APIs (REST, GraphQL, GraphiQL) e a tela Thymeleaf (/, /propostas/** e os estáticos).
             - id: workflow
               uri: ${APP_URI:http://localhost:8080}
               predicates:
-                - Path=/api/**,/graphql,/graphiql/**
+                - Path=/api/**,/graphql,/graphiql/**,/,/propostas/**,/css/**,/js/**
               filters:
                 # Falha, demora ou circuito aberto => reencaminha para o FallbackController (503)
                 - name: CircuitBreaker
